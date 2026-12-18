@@ -838,7 +838,7 @@ load().then(() => { gateSubmissions(); checkImport(); render(); });
 <script>
   // Shared Transport Atlas GoatCounter account: record host+path so the dashboard shows (and links) the real URL,
   // umn-choi-lab.github.io/trb2027/, rather than the account's own domain plus /trb2027/.
-  window.goatcounter = {path: p => location.host + p};
+  window.goatcounter = {path: () => location.host + location.pathname};   // drop ?query so ?v=2 links count as the same page
 </script>
 <script data-goatcounter="https://transport-atlas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
