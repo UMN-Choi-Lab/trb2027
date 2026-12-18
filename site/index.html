@@ -396,7 +396,7 @@ async function load() {
     BY[s.uid] = s;
     s._hay = [s.num, s.title, s.desc, s.sponsors.join(' '), ...s.papers.map(p => p.title + ' ' + (p.id || ''))].join(' ').toLowerCase();
     s._who = [...s.presiding, ...s.papers.flatMap(p => p.authors)].join(' | ').toLowerCase();
-    s._hay += ' | ' + s._who;   // keyword search (incl. the home search box) also matches author/presider names
+    s._txt = s._hay; s._hay += ' | ' + s._who;   // keyword search (incl. home search) also matches names; see filtered()
     s._lab = s.papers.some(isLabPaper);
     for (const p of s.papers) PAPERS.push({p, s});
   }
@@ -560,7 +560,7 @@ function filtered() {
   const q = $('f-q').value.toLowerCase().split(';').map(g => g.trim().split(/\s+/).filter(Boolean)).filter(g => g.length), au = $('f-author').value.trim().toLowerCase();
   const day = $('f-day').value, t = $('f-time').value, code = $('f-code').value.trim().toUpperCase(), kind = $('f-kind').value, mn = $('f-mn').checked;
   return S.filter(s => (!day || s.date === day) && (!t || s.start === t) && (!kind || s.kind === kind)
-    && (!code || s.codes.some(c => c.startsWith(code))) && (!q.length || q.some(g => g.every(w => s._hay.includes(w))))
+    && (!code || s.codes.some(c => c.startsWith(code))) && (!q.length || q.some(g => s._hay.includes(g.join(' ')) || g.every(w => s._txt.includes(w))))   // phrase anywhere (names too), or all words in session text
     && (!au || s._who.includes(au)) && (!mn || isMN(s)));
 }
 function renderProgram() {
