@@ -195,6 +195,11 @@ footer { margin-block: 28px; padding: 24px; border-top: 1px solid var(--line); c
 .chip.on { background: #111827; color: #fff; border-color: #111827; } .chip.on span { color: #9ca3af; }
 #map-sel { margin-top: 14px; }
 @media (max-width: 700px) { .hero-search input { font-size: 16px; } .tiles { grid-template-columns: 1fr; } }
+.srow { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; padding: 6px 0; }
+.srow + .srow, details .srow { border-top: 1px dashed var(--line); }
+.srow .star { float: none; }
+th.num, td.num { width: 56px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+table.meet td:first-child { min-width: 140px; }
 </style>
 </head>
 <body>
@@ -575,6 +580,10 @@ function checkImport() {
   $('imp-no').onclick = () => box.classList.add('hidden');
 }
 
+// ---------- shared: star button + "paper in a session" row (star in a fixed left column so stars line up) ----------
+const starBtn = s => `<button type="button" class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}" aria-pressed="${stars.has(s.uid)}" title="${stars.has(s.uid) ? 'Remove from My TRB' : 'Add to My TRB'}">${stars.has(s.uid) ? '★' : '☆'}</button>`;
+const sessRow = (s, body) => `<div class="srow">${starBtn(s)}<div>${body}</div></div>`;
+
 // ---------- lab view + paper pages ----------
 function labPapers() { return PAPERS.filter(({p}) => p.id && isLabPaper(p)).sort((a, b) => (a.s.date + a.s.start).localeCompare(b.s.date + b.s.start)); }
 function renderLab() {
@@ -582,7 +591,7 @@ function renderLab() {
   const lp = labPapers();
   $('lab-list').innerHTML = `<table><tr><th>When</th><th>Paper</th><th>Session</th></tr>${lp.map(({p, s}) =>
     `<tr><td>${when(s)}${p.poster ? '<br>board <b>' + esc(p.poster) + '</b>' : ''}</td><td><a href="#paper/${esc(p.id)}">${esc(p.title)}</a><br><span class="au">${p.authors.map(hl).join(', ')}</span></td>
-     <td>${esc(s.num)} ${esc(s.title)} <button class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}">${stars.has(s.uid) ? '★' : '☆'}</button></td></tr>`).join('')}</table>`;
+     <td>${sessRow(s, `${esc(s.num)} ${esc(s.title)}`)}</td></tr>`).join('')}</table>`;
   const posters = lp.filter(x => x.p.poster);
   $('lab-posters').innerHTML = posters.length ? `<ol>${posters.map(({p, s}) => `<li><b>${esc(p.poster)}</b> · ${when(s)} · ${esc(p.title)} <span class="meta">(${esc(s.num)} ${esc(s.title)})</span></li>`).join('')}</ol>` : '<p>No lab posters.</p>';
 }
@@ -617,7 +626,7 @@ function renderComm() {
   const mycodes = new Set(mine().flatMap(s => s.codes));
   const cs = S.filter(s => s.kind === 'committee').sort((a, b) => (a.date + a.start + a.num).localeCompare(b.date + b.start + b.num));
   $('comm-list').innerHTML = `<table><tr><th></th><th>When</th><th>Committee</th><th>Chair</th></tr>${cs.map(s =>
-    `<tr><td><button class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}">${stars.has(s.uid) ? '★' : '☆'}</button></td><td>${when(s)}</td>
+    `<tr><td>${starBtn(s)}</td><td>${when(s)}</td>
      <td>${s.codes.some(c => mycodes.has(c)) && !stars.has(s.uid) ? '★ ' : ''}<b>${esc(s.num)}</b> ${esc(s.title)}</td><td>${esc(s.presiding.join('; '))}</td></tr>`).join('')}</table>`;
 }
 
@@ -659,9 +668,11 @@ async function renderMeetFor(seeds) {
   const near = within(seeds, 2), atl = new Set(seeds.flatMap(a => ATLAS.phantoms[a] || []));
   const ranked = [...AUTH].filter(([a]) => !near.has(a)).map(([a, x]) => { let sc = 0; for (let d = 0; d < D; d++) sc += q[d] * x.v[d]; return [a, sc / seeds.length]; })
     .sort((a, b) => (atl.has(b[0]) - atl.has(a[0])) * 0.02 + b[1] - a[1]).slice(0, 25);
-  $('meet-out').innerHTML = `<p class="meta">For: ${seeds.map(esc).join(', ')}. Excluded ${near.size - seeds.length} people within 2 coauthor hops.</p><table><tr><th>Person</th><th>Fit</th><th>Where to find them at TRB</th></tr>${ranked.map(([a, sc]) =>
-    `<tr><td><b>${esc(a)}</b>${atl.has(a) ? ' ⚡' : ''}</td><td>${sc.toFixed(2)}</td><td>${AUTH.get(a).idx.map(i => { const {p, s} = PAPERS[i];
-      return `<div>${esc(p.title)}<br><span class="meta">${when(s)}${p.poster ? ' · board ' + esc(p.poster) : ''} · ${esc(s.num)} ${esc(s.title)}</span> <button class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}">${stars.has(s.uid) ? '★' : '☆'}</button></div>`; }).join('')}</td></tr>`).join('')}</table>`;
+  $('meet-out').innerHTML = `<p class="meta">For: ${seeds.map(esc).join(', ')}. Excluded ${near.size - seeds.length} people within 2 coauthor hops.</p><table class="meet"><tr><th>Person</th><th class="num">Fit</th><th>Where to find them at TRB</th></tr>${ranked.map(([a, sc]) => {
+    const rows = AUTH.get(a).idx.map(i => { const {p, s} = PAPERS[i];
+      return sessRow(s, `${esc(p.title)}<br><span class="meta">${when(s)}${p.poster ? ' · board ' + esc(p.poster) : ''} · ${esc(s.num)} ${esc(s.title)}</span>`); });
+    const more = rows.length > 2 ? `<details><summary>+${rows.length - 2} more paper${rows.length > 3 ? 's' : ''}</summary>${rows.slice(2).join('')}</details>` : '';
+    return `<tr><td><b>${esc(a)}</b>${atl.has(a) ? ' ⚡' : ''}<br><span class="meta">${rows.length} paper${rows.length > 1 ? 's' : ''}</span></td><td class="num">${sc.toFixed(2)}</td><td>${rows.slice(0, 2).join('')}${more}</td></tr>`; }).join('')}</table>`;
 }
 async function findSimilar() {
   const q = $('find-q').value.trim(); if (!q) return;
@@ -679,8 +690,8 @@ async function findSimilar() {
     const ts = top(S.length, 10, i => dot(EMB, i, 1));
     const seen = new Set(), tp = top(PAPERS.length, 40, i => dot(PEMB, i, 127)).filter(([i]) => { const id = PAPERS[i].p.id || i; if (seen.has(id)) return false; seen.add(id); return true; }).slice(0, 15);
     $('find-out').innerHTML = `<h2>Sessions to attend</h2>${ts.map(([i, sc]) => card(S[i], {extra: ` · similarity ${sc.toFixed(2)}`})).join('')}
-      <h2>Papers to look at</h2><table>${tp.map(([i, sc]) => { const {p, s} = PAPERS[i]; return `<tr><td>${sc.toFixed(2)}</td><td><b>${esc(p.title)}</b><br><span class="au">${p.authors.map(hl).join(', ')}</span></td>
-        <td>${when(s)}${p.poster ? '<br>board ' + esc(p.poster) : ''}<br><span class="meta">${esc(s.num)} ${esc(s.title)}</span> <button class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}">${stars.has(s.uid) ? '★' : '☆'}</button></td></tr>`; }).join('')}</table>`;
+      <h2>Papers to look at</h2><table class="meet"><tr><th class="num">Fit</th><th>Paper</th><th>Session</th></tr>${tp.map(([i, sc]) => { const {p, s} = PAPERS[i]; return `<tr><td class="num">${sc.toFixed(2)}</td><td><b>${esc(p.title)}</b><br><span class="au">${p.authors.map(hl).join(', ')}</span></td>
+        <td>${sessRow(s, `${when(s)}${p.poster ? ' · board ' + esc(p.poster) : ''}<br><span class="meta">${esc(s.num)} ${esc(s.title)}</span>`)}</td></tr>`; }).join('')}</table>`;
     msg.textContent = '';
   } catch (err) { msg.textContent = 'Could not load the model (needs internet the first time): ' + err.message; }
 }

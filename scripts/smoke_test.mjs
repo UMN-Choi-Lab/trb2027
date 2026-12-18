@@ -43,7 +43,7 @@ console.log('find top session:', await page.textContent('#find-out .s h3'));
 console.log('find top paper:', await page.textContent('#find-out table b'));
 await page.goto(B + '#map'); await page.waitForTimeout(800); await page.fill('#map-q', 'Seongjin Choi'); await page.waitForTimeout(300);
 await page.screenshot({ path: 'build/map.png' }); console.log('map: drawn');
-await page.goto(B + '#socials'); await page.waitForTimeout(300); assert(await page.isVisible('#soc-soon') && !(await page.isVisible('#soc-suggest'))); console.log('submissions gated (no form configured): ok');
+await page.goto(B + '#suggest'); await page.waitForTimeout(300); assert(await page.$eval('#soc-suggest', d => d.open) && !(await page.isVisible('#soc-soon'))); console.log('suggest form live: ok');
 await page.goto(B + '#meet'); await page.click('#meet-lab'); await page.waitForSelector('#meet-out tr:nth-child(2)');
 console.log('phantoms (lab):', await page.$$eval('#meet-out tr td:first-child', t => t.slice(0, 6).map(x => x.textContent).join(' / ')));
 await page.fill('#meet-who', 'Seongjin Choi'); await page.click('#meet-go'); await page.waitForTimeout(500);

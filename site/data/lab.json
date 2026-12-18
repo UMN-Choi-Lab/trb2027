@@ -77,18 +77,18 @@
   "_how": "See CLAUDE.md 'Moderation'. social_post: Google Form formResponse URL plus entry.* ids per field. approved_*_csv: published-to-web CSV of the sheet's Approved tab.",
   "moderator_email": "",
   "social_post": {
-   "url": "",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdWrjb023DEhBO6Y6n5wa6KJKvhxFxKSZYxqn_GmhqZcPD4uw/formResponse",
    "fields": {
-    "type": "",
-    "name": "",
-    "host": "",
-    "date": "",
-    "start": "",
-    "end": "",
-    "venue": "",
-    "url": "",
-    "note": "",
-    "submitter": ""
+    "type": "entry.949690522",
+    "name": "entry.1415287903",
+    "host": "entry.1717030482",
+    "date": "entry.1424641250",
+    "start": "entry.925026094",
+    "end": "entry.2023035015",
+    "venue": "entry.1473228762",
+    "url": "entry.790755127",
+    "note": "entry.311163562",
+    "submitter": "entry.2074637195"
    }
   },
   "whoshere": "",
