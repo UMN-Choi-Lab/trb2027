@@ -835,10 +835,15 @@ $('dg-dl').onclick = () => download('trb2027-digest.md', digest(), 'text/markdow
 window.addEventListener('hashchange', () => { checkImport(); render(); });
 load().then(() => { gateSubmissions(); checkImport(); render(); });
 </script>
+<script>
+  // Shared Transport Atlas GoatCounter account: record host+path so the dashboard shows (and links) the real URL,
+  // umn-choi-lab.github.io/trb2027/, rather than the account's own domain plus /trb2027/.
+  window.goatcounter = {path: p => location.host + p};
+</script>
 <script data-goatcounter="https://transport-atlas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 // visit counter: same GoatCounter account as Transport Atlas, keyed by this page's path (/trb2027/)
-fetch(`https://transport-atlas.goatcounter.com/counter/${encodeURIComponent(location.pathname)}.json`)
+fetch(`https://transport-atlas.goatcounter.com/counter/${encodeURIComponent(location.host + location.pathname)}.json`)
   .then(r => r.ok ? r.json() : null)
   .then(j => { if (j && j.count !== undefined) { const n = Number(String(j.count).replace(/,/g, '')); $('visits').textContent = `· ${isFinite(n) ? n.toLocaleString() : j.count} visits`; if (isFinite(n)) { VISITS = n; if (!$('v-home').classList.contains('hidden')) renderHome(); } } })
   .catch(() => {});
