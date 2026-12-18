@@ -318,7 +318,7 @@ table.meet td:first-child { min-width: 140px; }
 
   <!-- PHANTOM COLLABORATORS -->
   <section id="v-meet" class="hidden">
-    <h2>Phantom collaborators</h2><p><b>Phantom collaborators</b> are TRB 2027 presenters whose papers are closest in topic to yours but who are <b>at least 3 coauthor hops away</b>. Hops are counted over the TRB 2027 author lists plus the <a href="https://choi-seongjin.github.io/transport-atlas/" target="_blank" rel="noopener">Transport Atlas</a> coauthor network. ⚡ marks someone Transport Atlas also lists as a phantom for you. These are introductions waiting to happen, and each one comes with where to find that person at TRB.</p>
+    <h2>Phantom collaborators</h2><p><b>Phantom collaborators</b> are TRB 2027 presenters whose papers are closest in topic to yours but who are <b>not your direct coauthors</b> (2+ hops away). Hops are counted over the TRB 2027 author lists plus the <a href="https://choi-seongjin.github.io/transport-atlas/" target="_blank" rel="noopener">Transport Atlas</a> coauthor network. ⚡ marks someone Transport Atlas also lists as a phantom for you. These are introductions waiting to happen, and each one comes with where to find that person at TRB.</p>
     <div class="row"><input id="meet-who" list="authors" placeholder="Your name as printed in the program" style="min-width:260px"><datalist id="authors"></datalist>
       <button class="pri" id="meet-go">Find</button> <button id="meet-lab">Whole Choi Lab</button> <span id="meet-msg" class="meta"></span></div>
     <div id="meet-out"></div>
@@ -697,10 +697,10 @@ async function renderMeetFor(seeds) {
   if (!seeds.length) { $('meet-msg').textContent = 'That name has no papers in the program. Pick one from the suggestions.'; return; }
   $('meet-msg').textContent = '';
   const q = new Float32Array(D); seeds.forEach(a => AUTH.get(a).v.forEach((x, d) => { q[d] += x; }));
-  const near = within(seeds, 2), atl = new Set(seeds.flatMap(a => ATLAS.phantoms[a] || []));
+  const near = within(seeds, 1), atl = new Set(seeds.flatMap(a => ATLAS.phantoms[a] || []));
   const ranked = [...AUTH].filter(([a]) => !near.has(a)).map(([a, x]) => { let sc = 0; for (let d = 0; d < D; d++) sc += q[d] * x.v[d]; return [a, sc / seeds.length]; })
     .sort((a, b) => (atl.has(b[0]) - atl.has(a[0])) * 0.02 + b[1] - a[1]).slice(0, 25);
-  $('meet-out').innerHTML = `<p class="meta">For: ${seeds.map(esc).join(', ')}. Excluded ${near.size - seeds.length} people within 2 coauthor hops.</p><table class="meet"><tr><th>Person</th><th class="num">Fit</th><th>Where to find them at TRB</th></tr>${ranked.map(([a, sc]) => {
+  $('meet-out').innerHTML = `<p class="meta">For: ${seeds.map(esc).join(', ')}. Excluded ${near.size - seeds.length} direct coauthors.</p><table class="meet"><tr><th>Person</th><th class="num">Fit</th><th>Where to find them at TRB</th></tr>${ranked.map(([a, sc]) => {
     const rows = AUTH.get(a).idx.map(i => { const {p, s} = PAPERS[i];
       return sessRow(s, `${esc(p.title)}<br><span class="meta">${when(s)}${p.poster ? ' · board ' + esc(p.poster) : ''} · ${esc(s.num)} ${esc(s.title)}</span>`); });
     const more = rows.length > 2 ? `<details><summary>+${rows.length - 2} more paper${rows.length > 3 ? 's' : ''}</summary>${rows.slice(2).join('')}</details>` : '';
