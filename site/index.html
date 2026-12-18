@@ -360,7 +360,7 @@ table.meet td:first-child { min-width: 140px; }
   Program content © Transportation Research Board; unofficial mirror for convenience.
   Built by the <a href="https://choi-seongjin.umn.edu/" target="_blank" rel="noopener">Choi Lab @ UMN</a>.
   Not affiliated with or endorsed by TRB or the National Academies. Program snapshot as of Nov 9, 2026.
-  Stars are stored only in this browser (localStorage).
+  Stars are stored only in this browser (localStorage). Anonymous visit count via GoatCounter (no cookies) <span id="visits"></span>
 </footer>
 
 <script>
@@ -369,7 +369,7 @@ const D = 384, TZ = 'America/New_York';
 const VIEWS = [['home','Home'],['program','Program'],['map','Map'],['my','My TRB'],['lab','Choi Lab'],['now','Now/Next'],['comm','Committees'],
                ['find','Find'],['meet','Phantoms'],['socials','Socials'],['who',"Who's here"]];   // digest: linked from My TRB
 const DAYNAME = {'2027-01-10':'Sun Jan 10','2027-01-11':'Mon Jan 11','2027-01-12':'Tue Jan 12','2027-01-13':'Wed Jan 13','2027-01-14':'Thu Jan 14'};
-let S = [], LAB = {}, BY = {}, PAPERS = [], SOCIALS = [];   // PAPERS: flat [{p, s}] in embed order
+let S = [], LAB = {}, BY = {}, PAPERS = [], SOCIALS = [], VISITS = null;   // PAPERS: flat [{p, s}] in embed order
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt12 = t => { let [h,m] = t.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(m).padStart(2,'0')} ${ap}`; };
@@ -435,7 +435,7 @@ function card(s, opts = {}) {
 function renderHome() {
   const nPapers = new Set(PAPERS.map(x => x.p.id).filter(Boolean)).size, lab = labPapers();
   $('home-stats').innerHTML = [[S.length, 'sessions & meetings'], [nPapers.toLocaleString(), 'papers'], [S.filter(s => s.kind === 'committee').length, 'committee meetings'],
-    [lab.length, 'Choi Lab papers'], [stars.size, 'in My TRB']].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+    [lab.length, 'Choi Lab papers'], [stars.size, 'in My TRB'], ...(VISITS !== null ? [[VISITS.toLocaleString(), 'visits']] : [])].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
   const tile = (href, title, desc, cls = '') => `<a class="tile ${cls}" href="#${href}"><b>${title}</b><span>${desc}</span></a>`;
   $('home-tiles').innerHTML = [
     tile('find', 'Find sessions for your paper', 'Paste an abstract or keywords to get the closest sessions and papers.', 'feat'),
@@ -834,6 +834,14 @@ $('soc-sub').onsubmit = async e => {
 $('dg-dl').onclick = () => download('trb2027-digest.md', digest(), 'text/markdown');
 window.addEventListener('hashchange', () => { checkImport(); render(); });
 load().then(() => { gateSubmissions(); checkImport(); render(); });
+</script>
+<script data-goatcounter="https://transport-atlas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+// visit counter: same GoatCounter account as Transport Atlas, keyed by this page's path (/trb2027/)
+fetch(`https://transport-atlas.goatcounter.com/counter/${encodeURIComponent(location.pathname)}.json`)
+  .then(r => r.ok ? r.json() : null)
+  .then(j => { if (j && j.count !== undefined) { const n = Number(String(j.count).replace(/,/g, '')); $('visits').textContent = `· ${isFinite(n) ? n.toLocaleString() : j.count} visits`; if (isFinite(n)) { VISITS = n; if (!$('v-home').classList.contains('hidden')) renderHome(); } } })
+  .catch(() => {});
 </script>
 </body>
 </html>
