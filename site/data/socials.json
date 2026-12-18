@@ -1,0 +1,110 @@
+{
+ "_note": "Seed list. status: verified-2027 (organizer page states 2027 details) | reported (told to us directly; details incomplete) | unverified (past-year pattern or no 2027 listing). Add new items only via the moderated form (see CLAUDE.md). type: reception (formal, hosted by an organization) | social (casual, interest-based meetup, e.g. Women in AI, chess or poker night, run club).",
+ "items": [
+  {
+   "name": "Minnesota Night at TRB",
+   "host": "Center for Transportation Studies (CTS), University of Minnesota",
+   "date": "2027-01-11",
+   "start": "17:30",
+   "end": "19:30",
+   "venue": "Clyde's of Gallery Place, 707 7th St NW",
+   "url": "https://www.cts.umn.edu/events/2025/mnnight-trb",
+   "status": "verified-2027",
+   "tags": [
+    "UMN"
+   ],
+   "note": "RSVP by Dec 22, 2026 on the CTS page.",
+   "type": "reception"
+  },
+  {
+   "name": "KOTAA Reception",
+   "host": "Korean-American Transportation Association (KOTAA)",
+   "date": "2027-01-10",
+   "start": "17:00",
+   "end": null,
+   "venue": null,
+   "url": null,
+   "status": "reported",
+   "tags": [
+    "Korean"
+   ],
+   "note": "Reported by Prof. Choi (Dec 18, 2026). Venue and end time TBD.",
+   "type": "reception"
+  },
+  {
+   "name": "Exhibit Hall Opening Reception",
+   "host": "TRB",
+   "date": "2027-01-10",
+   "start": "16:00",
+   "end": "19:00",
+   "venue": "Exhibit Hall, Walter E. Washington Convention Center",
+   "url": "https://www.ite.org/events-meetings/ite-activities-during-2026-trb/",
+   "status": "verified-2027",
+   "tags": [
+    "TRB"
+   ],
+   "note": "Also in the program PDF (Sunday 4:00-7:00 p.m.).",
+   "type": "reception"
+  },
+  {
+   "name": "ITE Student Reception",
+   "host": "Institute of Transportation Engineers",
+   "date": "2027-01-11",
+   "start": "18:00",
+   "end": "20:00",
+   "venue": "ITE Headquarters, 12th floor",
+   "url": "https://www.ite.org/events-meetings/ite-activities-during-2026-trb/",
+   "status": "verified-2027",
+   "tags": [
+    "students"
+   ],
+   "note": "RSVP required.",
+   "type": "reception"
+  },
+  {
+   "name": "Northwestern NUTC Reception & Alumni Reunion",
+   "host": "Northwestern University Transportation Center",
+   "date": null,
+   "start": "20:30",
+   "end": "22:00",
+   "venue": "Marriott Marquis (2026: Sun, Marquis Salon 6)",
+   "url": "https://planitpurple.northwestern.edu/event/636641",
+   "status": "unverified",
+   "tags": [
+    "university"
+   ],
+   "note": "Based on the 2026 pattern (Sunday evening).",
+   "type": "reception"
+  },
+  {
+   "name": "University of Nebraska Reception",
+   "host": "University of Nebraska",
+   "date": null,
+   "start": "20:00",
+   "end": "22:00",
+   "venue": "Marriott Marquis (2026)",
+   "url": "https://newsroom.unl.edu/announce/coeupdates/19663/105091",
+   "status": "unverified",
+   "tags": [
+    "university"
+   ],
+   "note": "Based on the 2026 pattern (Sunday evening).",
+   "type": "reception"
+  },
+  {
+   "name": "Region 10 Reception (PacTrans)",
+   "host": "PacTrans / University of Washington and partners",
+   "date": null,
+   "start": null,
+   "end": null,
+   "venue": null,
+   "url": "https://depts.washington.edu/pactrans/trb-2026-highlights/",
+   "status": "unverified",
+   "tags": [
+    "university"
+   ],
+   "note": "In 2026 this was Tuesday evening.",
+   "type": "reception"
+  }
+ ]
+}

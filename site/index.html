@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRB 2027 Program Hub (unofficial)</title>
+<style>
+:root {
+  color-scheme: light;
+  --fg: #24272d; --mut: #59616d; --line: #dedfe3;
+  --bg: #f6f5f2; --card: #fff; --acc: #7a0019; --gold: #ffcc33;
+  --warn: #fff2c2; --focus: #245bb2; --control: #818996;
+  --shadow: 0 2px 8px rgb(28 32 40 / 4%);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 11rem; }
+body {
+  margin: 0; color: var(--fg); background: var(--bg);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a { color: var(--acc); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+:where(a, button, input, select, textarea, summary) { scroll-margin-top: 11rem; }
+.banner {
+  position: sticky; top: 0; z-index: 100;
+  padding: 10px max(16px, calc((100% - 1104px) / 2));
+  background: var(--warn); color: #573f08; border-bottom: 2px solid #bc8b16;
+  font-size: 13px; line-height: 1.5; font-weight: 600; text-align: center;
+}
+.banner a { color: #65172a; font-weight: 750; }
+header, main, footer { width: 100%; max-width: 1152px; margin-inline: auto; }
+header { padding: 34px 24px 0; }
+.eyebrow {
+  margin: 0 0 8px; color: var(--mut); font-size: 12px;
+  font-weight: 750; letter-spacing: .1em; text-transform: uppercase;
+}
+h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.12; letter-spacing: -.035em; }
+.header-meta { margin: 12px 0 3px; font-size: 16px; font-weight: 600; }
+.header-credit { margin: 0; color: var(--mut); font-size: 13px; }
+.nav-hint { display: none; margin: 22px 0 6px; color: var(--mut); font-size: 12px; }
+#nav { margin-top: 22px; }
+#nav {
+  position: relative; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto;
+  padding: 6px; background: #eeede9; border: 1px solid var(--line);
+  border-radius: 14px; scrollbar-color: #818996 #eeede9;
+  scroll-padding-inline: 6px;
+}
+#nav a {
+  flex: 0 0 auto; display: inline-flex; align-items: center;
+  min-height: 44px; padding: 9px 13px; border-radius: 9px;
+  color: #444b55; font-size: 14px; font-weight: 650;
+  white-space: nowrap; text-decoration: none;
+}
+#nav a:hover { background: #e1e0dc; color: var(--fg); }
+#nav a.on { background: var(--acc); color: #fff; box-shadow: var(--shadow); }
+main { padding: 24px; }
+main > section { min-width: 0; }
+h2 { margin: 24px 0 12px; font-size: 22px; line-height: 1.3; letter-spacing: -.02em; }
+h3 { line-height: 1.4; }
+p { margin: 0 0 16px; }
+input, select, textarea, button {
+  max-width: 100%; font: inherit; color: var(--fg); background: #fff;
+  border: 1px solid var(--control); border-radius: 9px;
+}
+input, select, textarea { min-width: 0; padding: 10px 12px; font-size: 16px; }
+input, select, button { min-height: 44px; }
+input::placeholder, textarea::placeholder { color: var(--mut); opacity: 1; }
+textarea { display: block; resize: vertical; }
+button { padding: 9px 14px; font-weight: 650; cursor: pointer; }
+button:hover { background: #f0f1f3; }
+button.pri { background: var(--acc); color: #fff; border-color: var(--acc); }
+button.pri:hover { background: #5c0013; }
+input[type="checkbox"] {
+  flex: 0 0 auto; width: 18px; height: 18px; min-height: 0;
+  margin: 0; padding: 0; accent-color: var(--acc);
+}
+.filters {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px; margin-bottom: 18px;
+}
+.program-filters {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 18px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow);
+}
+.field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+.field > span { font-size: 12px; font-weight: 700; color: #444b55; }
+.field-wide { grid-column: span 2; }
+.field input, .field select { width: 100%; }
+.chk { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.program-filters > .chk {
+  grid-column: 1 / -1; padding-top: 10px;
+  border-top: 1px solid var(--line); white-space: nowrap;
+}
+.count { margin: 0 0 12px; color: var(--mut); font-size: 13px; font-variant-numeric: tabular-nums; }
+.s, .card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; padding: 18px; margin-bottom: 12px;
+  box-shadow: var(--shadow); overflow-wrap: anywhere;
+}
+.s { position: relative; border-left-width: 4px; }
+.s.lab { border-left-color: var(--gold); }
+.s.conflict { border-left-color: #b42332; }
+.s h3 { min-height: 44px; margin: 0 0 7px; padding-right: 54px; font-size: 17px; font-weight: 700; cursor: pointer; }
+.s h3:hover { color: var(--acc); }
+.s h3 .num { color: var(--acc); font-variant-numeric: tabular-nums; margin-right: 8px; }
+.meta { color: var(--mut); font-size: 13px; line-height: 1.6; }
+.tag {
+  display: inline-block; min-height: 0; margin: 7px 5px 0 0;
+  padding: 3px 9px; border: 1px solid transparent; border-radius: 7px;
+  background: #eef0f3; color: #424b58; font-size: 12px; line-height: 1.5;
+  font-weight: 600; vertical-align: middle;
+}
+.tag[data-code] { min-height: 32px; border-color: #818996; cursor: pointer; }
+.tag[data-code]:hover { background: #dfe4ec; }
+.tag.k-poster { background: #e7f1fa; color: #245373; }
+.tag.k-committee { background: #eee9f8; color: #594279; }
+.tag.lab { background: #fff0b3; color: #614a00; }
+.star {
+  float: right; display: inline-grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 1px solid var(--control);
+  border-radius: 10px; background: #fff; color: #59616d; font-size: 25px; line-height: 1;
+}
+.s > .star { position: absolute; top: 16px; right: 16px; float: none; }
+.star.on { color: #806000; background: #fff4cc; border-color: #806000; }
+details summary { width: fit-content; min-height: 44px; padding-block: 11px; color: var(--acc); font-size: 14px; cursor: pointer; }
+details[open] > summary { font-weight: 650; }
+ul.papers { margin: 0; padding-left: 22px; font-size: 14px; }
+ul.papers li { margin-bottom: 12px; padding-left: 3px; }
+.pid { color: var(--mut); font-size: 12px; }
+.au { color: #4c5561; font-size: 13px; }
+.me { background: #fff0b3; color: #493800; border-radius: 3px; padding-inline: 2px; }
+.desc { margin: 0 0 14px; font-size: 14px; color: #404752; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 18px; }
+.row > * { min-width: 0; }
+.row > label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.pill { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 650; }
+.st-verified-2027 { background: #e0f2e5; color: #205b34; }
+.st-reported { background: #e7efff; color: #254a87; }
+.st-unverified { background: #fde7e7; color: #8a2525; }
+.hidden { display: none !important; }
+.now h2 { margin: 22px 0 12px; font-size: 19px; }
+#lab-list, #comm-list, #meet-out, #find-out, #who-list { overflow-x: auto; }
+table { width: 100%; min-width: 600px; border-collapse: collapse; background: #fff; font-size: 14px; }
+td, th { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eeede9; color: #444b55; font-size: 12px; font-weight: 700; }
+pre { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+#p-more { display: block; width: 100%; margin-top: 18px; }
+footer { margin-block: 28px; padding: 24px; border-top: 1px solid var(--line); color: var(--mut); font-size: 12px; line-height: 1.7; }
+@media (max-width: 700px) {
+  .nav-hint { display: block; } #nav { margin-top: 0; }
+  header { padding: 24px 16px 0; }
+  main { padding: 18px 16px; }
+  .header-meta { font-size: 14px; }
+  .program-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; }
+  .field-wide { grid-column: 1 / -1; }
+  .s, .card { padding: 14px; }
+  .s > .star { top: 12px; right: 12px; }
+  footer { padding: 20px 16px; }
+}
+@media (max-width: 360px) {
+  .program-filters { grid-template-columns: minmax(0, 1fr); }
+  .program-filters > .chk { white-space: normal; }
+}
+.header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.suggest-link, .suggest-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 999px;
+  background: var(--acc); color: #fff !important; font-weight: 700; font-size: 14px; text-decoration: none; }
+.suggest-link:hover, .suggest-btn:hover { background: #5c0013; }
+.suggest-btn { list-style: none; width: fit-content; } .suggest-btn::-webkit-details-marker { display: none; }
+.hero-search { display: flex; gap: 10px; margin: 4px 0 18px; }
+.hero-search input { flex: 1; font-size: 18px; min-height: 56px; border-radius: 14px; padding: 12px 18px; }
+.hero-search button { min-height: 56px; border-radius: 14px; padding: 0 24px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+.stat b { display: block; font-size: 26px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .stat span { color: var(--mut); font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+  box-shadow: var(--shadow); color: var(--fg); text-decoration: none; transition: transform .12s, border-color .12s, box-shadow .12s; }
+.tile:hover { transform: translateY(-2px); border-color: var(--acc); box-shadow: 0 8px 20px rgb(28 32 40 / 8%); }
+.tile b { font-size: 17px; } .tile span { color: var(--mut); font-size: 14px; }
+.tile.feat { background: linear-gradient(135deg, #7a0019, #a3243b); border-color: #7a0019; } .tile.feat b, .tile.feat span { color: #fff; }
+.map-wrap { position: relative; background: #0f1117; border: 1px solid #1f2937; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgb(15 17 23 / 25%); }
+#map-c { display: block; cursor: grab; touch-action: none; } #map-c:active { cursor: grabbing; }
+.map-tip { position: absolute; max-width: 300px; padding: 10px 12px; background: rgba(17,24,39,.95); color: #e5e7eb; border: 1px solid #374151;
+  border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 35%); font-size: 13px; pointer-events: none; backdrop-filter: blur(6px); }
+.map-tip .au { color: #cbd5e1; } .map-tip .meta { color: #9ca3af; }
+.map-key { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 14px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(17,24,39,.8); color: #cbd5e1; font-size: 12px; pointer-events: none; }
+.map-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.k-lab { background: #ffcc33; box-shadow: 0 0 8px #ffcc33; } .k-star { border: 1.5px solid #38bdf8; } .k-hit { background: #fff; box-shadow: 0 0 8px #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #fff; border: 1px solid var(--line); }
+.chip i { width: 9px; height: 9px; border-radius: 50%; } .chip span { color: var(--mut); font-weight: 500; }
+.chip.on { background: #111827; color: #fff; border-color: #111827; } .chip.on span { color: #9ca3af; }
+#map-sel { margin-top: 14px; }
+@media (max-width: 700px) { .hero-search input { font-size: 16px; } .tiles { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="banner">Unofficial copy of the TRB program as of Nov 9, 2026. Times and sessions may change, and rooms are not listed here.
+  <a href="https://trb-annual-meeting.nationalacademies.org/home" target="_blank" rel="noopener">Verify times and rooms in the official TRB app.</a></div>
+<header>
+  <p class="eyebrow">Independent meeting companion</p>
+  <h1>TRB 2027 Program Hub</h1>
+  <p class="header-meta">Jan 10–14, 2027 · Washington, DC</p>
+  <div class="header-row"><p class="header-credit">Built by the <a href="https://choi-seongjin.umn.edu/" target="_blank" rel="noopener">Choi Lab</a>, University of Minnesota</p><a class="suggest-link" href="#suggest">＋ Suggest a social</a></div>
+  <p class="nav-hint" id="nav-hint">Scroll sideways for more sections.</p>
+  <nav id="nav" aria-label="Program Hub sections" aria-describedby="nav-hint"></nav>
+</header>
+<main>
+  <!-- HOME -->
+  <section id="v-home">
+    <form id="home-search" class="hero-search"><input id="home-q" placeholder="Search sessions, papers, authors, committees…" aria-label="Search the program"><button class="pri">Search</button></form>
+    <div class="stats" id="home-stats"></div>
+    <div class="tiles" id="home-tiles"></div>
+  </section>
+
+  <!-- TOPIC MAP -->
+  <section id="v-map" class="hidden">
+    <h2>Topic map</h2>
+    <p class="meta">Every TRB 2027 paper, placed so that papers on similar topics sit close together. Positions come from UMAP of the title embeddings, and colors mark 22 topic regions. Scroll to zoom, drag to pan, hover for details, and click a point to open its session. Click a cluster chip to focus it.</p>
+    <div class="row"><input id="map-q" placeholder="Highlight keyword or author" style="min-width:240px"> <label><input type="checkbox" id="map-lab" checked> Choi Lab</label> <label><input type="checkbox" id="map-star" checked> My stars</label> <button id="map-reset">Reset view</button></div>
+    <div class="map-wrap"><canvas id="map-c"></canvas><div id="map-tip" class="map-tip hidden"></div>
+      <div class="map-key"><span><i class="k-lab"></i>Choi Lab</span><span><i class="k-star"></i>My stars</span><span><i class="k-hit"></i>Search match</span></div></div>
+    <div class="legend" id="map-legend"></div>
+    <div id="map-sel"></div>
+  </section>
+
+  <!-- PROGRAM -->
+  <section id="v-program" class="hidden">
+    <div class="filters program-filters">
+      <label class="field field-wide"><span>Keywords (separate with ;)</span><input id="f-q" placeholder="e.g. diffusion; vision-language"></label>
+      <label class="field field-wide"><span>Author or presider</span><input id="f-author" placeholder="Search by name"></label>
+      <label class="field"><span>Day</span><select id="f-day"><option value="">All days</option></select></label>
+      <label class="field"><span>Start time</span><select id="f-time"><option value="">Any start time</option></select></label>
+      <label class="field"><span>Committee</span><input id="f-code" list="codes" placeholder="e.g. ACF17"></label>
+      <datalist id="codes"></datalist>
+      <label class="field"><span>Session type</span><select id="f-kind"><option value="">All types</option><option>session</option><option>poster</option><option>committee</option><option>event</option><option>editorial</option><option>special</option></select></label>
+      <label class="chk"><input type="checkbox" id="f-mn"><span>UMN / MnDOT / CTS / Minnesota</span></label>
+    </div>
+    <div class="count" id="p-count"></div>
+    <div id="p-list"></div>
+    <button id="p-more" class="hidden">Show more</button>
+  </section>
+
+  <!-- MY TRB -->
+  <section id="v-my" class="hidden">
+    <div class="row">
+      <button class="pri" id="my-ics">Download .ics</button>
+      <button id="my-share">Copy share link</button>
+      <button id="my-clear">Clear all</button>
+      <a href="#digest"><button>Digest template</button></a>
+      <span id="my-msg" class="meta"></span>
+    </div>
+    <div id="my-import" class="card hidden"></div>
+    <div id="my-conflicts"></div>
+    <div id="my-list"></div>
+  </section>
+
+  <!-- CHOI LAB -->
+  <section id="v-lab" class="hidden">
+    <p>Papers by Choi Lab members at TRB 2027 (<span id="lab-members"></span>). Coauthors from other groups appear as listed in the program.</p>
+    <div id="lab-list"></div>
+    <h2>Poster path</h2>
+    <p class="meta">Our poster boards in time order. Board letter = poster hall area. The program PDF has no hall map, so check the official app for the floor plan.</p>
+    <div id="lab-posters"></div>
+  </section>
+
+  <!-- PAPER PAGE -->
+  <section id="v-paper" class="hidden"></section>
+
+  <!-- NOW / NEXT -->
+  <section id="v-now" class="hidden now">
+    <div class="row"><span>Time (Eastern):</span> <input type="datetime-local" id="now-at"> <button id="now-reset">Use the current time</button>
+      <label><input type="checkbox" id="now-mine"> Starred only</label></div>
+    <div id="now-out"></div>
+  </section>
+
+  <!-- COMMITTEES -->
+  <section id="v-comm" class="hidden">
+    <p>Committee business meetings (codes like ACF17) and B-sessions. Star the ones you plan to attend. Rows marked ★ are committees that sponsor sessions you've starred.</p>
+    <div id="comm-list"></div>
+  </section>
+
+  <!-- FIND -->
+  <section id="v-find" class="hidden">
+    <h2>Find sessions</h2><p>Paste an abstract, a paper title or a few keywords. It returns the 10 closest sessions and 15 closest papers. Matching runs in your browser with a small open embedding model (bge-small-en-v1.5, about 35 MB downloaded once). Your text never leaves your browser.</p>
+    <textarea id="find-q" rows="7" style="width:100%" placeholder="e.g. Vision-language-action models for cooperative autonomous driving ..."></textarea>
+    <div class="row"><button class="pri" id="find-go">Find similar sessions and papers</button> <span id="find-msg" class="meta"></span></div>
+    <div id="find-out"></div>
+  </section>
+
+  <!-- PHANTOM COLLABORATORS -->
+  <section id="v-meet" class="hidden">
+    <h2>Phantom collaborators</h2><p><b>Phantom collaborators</b> are TRB 2027 presenters whose papers are closest in topic to yours but who are <b>at least 3 coauthor hops away</b>. Hops are counted over the TRB 2027 author lists plus the <a href="https://choi-seongjin.github.io/transport-atlas/" target="_blank" rel="noopener">Transport Atlas</a> coauthor network. ⚡ marks someone Transport Atlas also lists as a phantom for you. These are introductions waiting to happen, and each one comes with where to find that person at TRB.</p>
+    <div class="row"><input id="meet-who" list="authors" placeholder="Your name as printed in the program" style="min-width:260px"><datalist id="authors"></datalist>
+      <button class="pri" id="meet-go">Find</button> <button id="meet-lab">Whole Choi Lab</button> <span id="meet-msg" class="meta"></span></div>
+    <div id="meet-out"></div>
+  </section>
+
+  <!-- SOCIALS -->
+  <section id="v-socials" class="hidden">
+    <h2>Receptions &amp; Socials</h2>
+    <p><b>Receptions</b> are formal events hosted by an organization. <b>Socials</b> are casual meetups around a shared interest: a chess or poker night, a morning run, CrossFit, Women in Transportation, Latinx in Transportation. None of these are part of the official program. Status shows how sure we are, and new items are moderated before they appear.</p>
+    <div class="card meta hidden" id="soc-soon">Suggestions open soon. You'll be able to submit a social or reception here, and a moderator will review it before it appears.</div>
+    <details class="card" id="soc-suggest"><summary class="suggest-btn">＋ Suggest a social</summary><p class="meta" style="margin-top:8px">A moderator reviews each submission before it appears.</p>
+      <form id="soc-sub" class="filters" style="margin-top:10px">
+        <select name="type" required><option value="social">Social (casual meetup)</option><option value="reception">Reception (formal, hosted)</option></select>
+        <input name="name" required placeholder="Name * (e.g. Poker night, Morning run, Latinx in Transportation)"><input name="host" required placeholder="Organizer or host *">
+        <select name="date" required><option value="">Day *</option><option value="2027-01-09">Sat Jan 9</option><option value="2027-01-10">Sun Jan 10</option><option value="2027-01-11">Mon Jan 11</option><option value="2027-01-12">Tue Jan 12</option><option value="2027-01-13">Wed Jan 13</option><option value="2027-01-14">Thu Jan 14</option></select>
+        <input name="start" type="time" required title="Start *"><input name="end" type="time" title="End">
+        <input name="venue" placeholder="Venue"><input name="url" type="url" placeholder="Link (sign-up, RSVP or source)">
+        <input name="note" placeholder="Notes (who it is for, open to all, RSVP?)"><input name="submitter" placeholder="Your name (not shown)">
+        <button class="pri">Submit for review</button>
+      </form><div id="soc-sub-msg" class="meta"></div></details>
+    <div id="soc-list"></div>
+  </section>
+
+  <!-- WHO'S HERE -->
+  <section id="v-who" class="hidden">
+    <p>An opt-in list of Choi Lab members, alumni and collaborators attending TRB 2027. Each person adds themselves through the form, and entries are moderated. Nothing here is collected automatically.</p>
+    <div class="row"><a id="who-form" class="hidden" target="_blank" rel="noopener"><button class="pri">Add yourself</button></a><span id="who-noform" class="meta"></span></div>
+    <div id="who-list"></div>
+  </section>
+
+  <!-- DIGEST -->
+  <section id="v-digest" class="hidden">
+    <p>A post-TRB “what we saw” template built from your starred sessions. Download it and fill it in.</p>
+    <div class="row"><button class="pri" id="dg-dl">Download digest.md</button></div>
+    <pre id="dg-out"></pre>
+  </section>
+</main>
+<footer>
+  Program content © Transportation Research Board; unofficial mirror for convenience.
+  Built by the <a href="https://choi-seongjin.umn.edu/" target="_blank" rel="noopener">Choi Lab @ UMN</a>.
+  Not affiliated with or endorsed by TRB or the National Academies. Program snapshot as of Nov 9, 2026.
+  Stars are stored only in this browser (localStorage).
+</footer>
+
+<script>
+const EMB_MODEL = 'Xenova/bge-small-en-v1.5';   // must match scripts/embed.mjs
+const D = 384, TZ = 'America/New_York';
+const VIEWS = [['home','Home'],['program','Program'],['map','Map'],['my','My TRB'],['lab','Choi Lab'],['now','Now/Next'],['comm','Committees'],
+               ['find','Find'],['meet','Phantoms'],['socials','Socials'],['who',"Who's here"]];   // digest: linked from My TRB
+const DAYNAME = {'2027-01-10':'Sun Jan 10','2027-01-11':'Mon Jan 11','2027-01-12':'Tue Jan 12','2027-01-13':'Wed Jan 13','2027-01-14':'Thu Jan 14'};
+let S = [], LAB = {}, BY = {}, PAPERS = [];   // PAPERS: flat [{p, s}] in embed order
+const $ = id => document.getElementById(id);
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt12 = t => { let [h,m] = t.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(m).padStart(2,'0')} ${ap}`; };
+const when = s => `${DAYNAME[s.date]} · ${fmt12(s.start)}–${fmt12(s.end)}`;
+
+// ---------- stars ----------
+const KEY = 'trb27-stars';
+let stars = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+const saveStars = () => localStorage.setItem(KEY, JSON.stringify([...stars]));
+function toggleStar(uid) { stars.has(uid) ? stars.delete(uid) : stars.add(uid); saveStars(); render(); }
+
+// ---------- data ----------
+const isLabPaper = p => p.authors.some(a => LAB.members.includes(a));
+function isMN(s) {
+  if (s._mn !== undefined) return s._mn;
+  const kw = LAB.mn_keywords.map(k => k.toLowerCase());
+  return s._mn = kw.some(k => s._hay.includes(k)) || s.papers.some(p => p.authors.some(a => LAB.mn_authors.includes(a)))
+                 || s.presiding.some(a => LAB.mn_authors.includes(a));
+}
+async function load() {
+  const [prog, lab] = await Promise.all([fetch('data/program.json').then(r => r.json()), fetch('data/lab.json').then(r => r.json())]);
+  S = prog.sessions; LAB = lab;
+  for (const s of S) {
+    BY[s.uid] = s;
+    s._hay = [s.num, s.title, s.desc, s.sponsors.join(' '), ...s.papers.map(p => p.title + ' ' + (p.id || ''))].join(' ').toLowerCase();
+    s._who = [...s.presiding, ...s.papers.flatMap(p => p.authors)].join(' | ').toLowerCase();
+    s._lab = s.papers.some(isLabPaper);
+    for (const p of s.papers) PAPERS.push({p, s});
+  }
+  const days = [...new Set(S.map(s => s.date))].sort(), times = [...new Set(S.map(s => s.start))].sort();
+  $('f-day').innerHTML += days.map(d => `<option value="${d}">${DAYNAME[d]}</option>`).join('');
+  $('f-time').innerHTML += times.map(t => `<option value="${t}">${fmt12(t)}</option>`).join('');
+  $('codes').innerHTML = [...new Set(S.flatMap(s => s.codes))].sort().map(c => `<option value="${c}">`).join('');
+}
+
+// ---------- session card ----------
+function hl(a) { return LAB.members.includes(a) ? `<span class="me">${esc(a)}</span>` : esc(a); }
+function card(s, opts = {}) {
+  const papers = s.papers.map(p => `<li>${p.id && isLabPaper(p) ? `<a href="#paper/${esc(p.id)}">${esc(p.title)}</a>` : esc(p.title)}
+      <span class="pid">${esc(p.id || '')}${p.poster ? ' · board ' + esc(p.poster) : ''}</span><br><span class="au">${p.authors.map(hl).join(', ')}</span></li>`).join('');
+  return `<div class="s ${s._lab ? 'lab' : ''} ${opts.conflict ? 'conflict' : ''}">
+    <button type="button" class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}" aria-pressed="${stars.has(s.uid)}" aria-label="Save to My TRB: ${esc(s.num)} ${esc(s.title)}" title="${stars.has(s.uid) ? 'Remove from My TRB' : 'Add to My TRB'}">${stars.has(s.uid) ? '★' : '☆'}</button>
+    <h3><span class="num">${esc(s.num)}</span>${esc(s.title)}</h3>
+    <div class="meta">${when(s)}${s.presiding.length ? ' · Presiding: ' + s.presiding.map(hl).join('; ') : ''}${opts.extra || ''}</div>
+    <div>${s.kind !== 'session' ? `<span class="tag k-${s.kind}">${s.kind}</span>` : ''}${s._lab ? '<span class="tag lab">Choi Lab</span>' : ''}${s.codes.map(c => `<button type="button" class="tag" data-code="${esc(c)}" aria-label="Filter by committee ${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    ${s.desc || papers ? `<details ${opts.open ? 'open' : ''}><summary>${s.papers.length ? s.papers.length + ' papers' : 'details'}</summary>
+      ${s.desc ? `<div class="desc">${esc(s.desc)}</div>` : ''}${papers ? `<ul class="papers">${papers}</ul>` : ''}</details>` : ''}
+  </div>`;
+}
+
+// ---------- home ----------
+function renderHome() {
+  const nPapers = new Set(PAPERS.map(x => x.p.id).filter(Boolean)).size, lab = labPapers();
+  $('home-stats').innerHTML = [[S.length, 'sessions & meetings'], [nPapers.toLocaleString(), 'papers'], [S.filter(s => s.kind === 'committee').length, 'committee meetings'],
+    [lab.length, 'Choi Lab papers'], [stars.size, 'in My TRB']].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  const tile = (href, title, desc, cls = '') => `<a class="tile ${cls}" href="#${href}"><b>${title}</b><span>${desc}</span></a>`;
+  $('home-tiles').innerHTML = [
+    tile('find', 'Find sessions for your paper', 'Paste an abstract or keywords to get the closest sessions and papers.', 'feat'),
+    tile('map', 'Topic map', 'All papers laid out by topic. Zoom in and find your neighbours.', 'feat'),
+    tile('lab', 'Choi Lab @ TRB', `${lab.length} papers · ${lab.filter(x => x.p.poster).length} poster · our schedule and paper pages.`),
+    tile('my', 'My TRB', stars.size ? `${stars.size} starred · flags conflicts · .ics export · share link` : 'Star sessions to build your schedule, then export an .ics file.'),
+    tile('now', 'Now / Next', 'What is on right now and in the next 3 hours. Made for your phone.'),
+    tile('meet', 'Phantom collaborators', 'People working on your topics who are outside your coauthor network.'),
+    tile('socials', 'Receptions & Socials', 'Formal receptions (Minnesota Night, KOTAA) and casual meetups. Start your own.'),
+    tile('comm', 'Committees', 'Business meetings for all 106 committees, starrable.'),
+    tile('program', 'Full program', 'Search and filter by day, time, committee, author or Minnesota.'),
+  ].join('');
+}
+$('home-search').onsubmit = e => { e.preventDefault(); $('f-q').value = $('home-q').value; shown = 60; location.hash = 'program'; };
+
+// ---------- topic map ----------
+let MAP = null, mapView = {k: 1, x: 0, y: 0}, mapHits = null, mapHover = -1;
+const PAL = ['#60a5fa','#f472b6','#34d399','#fbbf24','#a78bfa','#f87171','#22d3ee','#fb923c','#a3e635','#e879f9','#2dd4bf','#facc15','#818cf8','#fb7185','#4ade80','#38bdf8','#c084fc','#fdba74','#86efac','#f9a8d4','#93c5fd','#fcd34d','#5eead4','#d8b4fe'];   // tuned for the dark canvas
+let mapCluster = null;
+const clColor = k => MAP.clusters[k].color;
+function assignColors() {   // hue = angle around the map center, so neighbouring regions get neighbouring hues
+  MAP.clusters.forEach(cl => { const a = Math.atan2(cl.y - 0.5, cl.x - 0.5); cl.color = `hsl(${Math.round((a / Math.PI + 1) * 180)}, 75%, 66%)`; });
+}
+async function renderMap() {
+  if (!MAP) { MAP = await fetch('data/map.json').then(r => r.json()); assignColors(); }
+  const c = $('map-c'), w = c.parentElement.clientWidth, h = Math.min(760, Math.max(460, innerHeight - 200)), dpr = devicePixelRatio || 1;
+  c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px';
+  const q = $('map-q').value.trim().toLowerCase();
+  mapHits = q ? new Set(PAPERS.map(({p}, i) => (p.title + ' ' + p.authors.join(' ')).toLowerCase().includes(q) ? i : -1).filter(i => i >= 0)) : null;
+  renderLegend(); drawMap();
+}
+function mapXY(i) { const c = $('map-c'), W = c.clientWidth, H = c.clientHeight, m = 56, [x, y] = MAP.xy[i];
+  return [(m + x * (W - 2 * m)) * mapView.k + mapView.x, (m + (1 - y) * (H - 2 * m)) * mapView.k + mapView.y]; }
+function drawMap() {
+  const c = $('map-c'), g = c.getContext('2d'), dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight, m = 56;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0;
+  g.fillStyle = '#0f1117'; g.fillRect(0, 0, W, H);
+  const showLab = $('map-lab').checked, showStar = $('map-star').checked, r = Math.min(5, 1.6 * Math.sqrt(mapView.k));
+  const dimmed = i => (mapHits && !mapHits.has(i)) || (mapCluster !== null && MAP.cluster[i] !== mapCluster);
+  g.globalCompositeOperation = 'lighter';   // overlapping dots glow: dense topics read as bright nebulae
+  MAP.xy.forEach((_, i) => {
+    const [x, y] = mapXY(i); if (x < -5 || y < -5 || x > W + 5 || y > H + 5) return;
+    g.globalAlpha = dimmed(i) ? 0.06 : 0.55; g.fillStyle = clColor(MAP.cluster[i]);
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  });
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  MAP.xy.forEach((_, i) => {
+    const {p, s} = PAPERS[i], lab = showLab && isLabPaper(p), st = showStar && stars.has(s.uid), hit = mapHits && mapHits.has(i);
+    if (!lab && !st && !hit) return;
+    const [x, y] = mapXY(i);
+    if (hit || lab) { g.shadowColor = lab ? '#ffcc33' : '#fff'; g.shadowBlur = 12; g.fillStyle = lab ? '#ffcc33' : '#fff'; g.beginPath(); g.arc(x, y, r + 1.8, 0, 7); g.fill(); g.shadowBlur = 0; }
+    if (st) { g.strokeStyle = '#38bdf8'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.stroke(); }
+  });
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  const placed = [];
+  g.font = '600 11px system-ui, sans-serif';   // biggest clusters first; skip a label that would overlap one already drawn
+  [...MAP.clusters.entries()].sort((a, b) => b[1].n - a[1].n).forEach(([k, cl]) => {
+    if (mapCluster !== null && k !== mapCluster) return;
+    if (placed.some(b => b.label === cl.label)) return;   // two clusters can share a label (e.g. panels)
+    const pills = placed.filter(b => b.label);
+    const x = (m + cl.x * (W - 2 * m)) * mapView.k + mapView.x, y = (m + (1 - cl.y) * (H - 2 * m)) * mapView.k + mapView.y;
+    const w = g.measureText(cl.label).width + 24;
+    if (x < -w / 2 || x > W + w / 2 || y < 0 || y > H) return;   // off-screen region
+    const bx = Math.max(8, Math.min(W - w - 8, x - w / 2)), by = Math.max(8, Math.min(H - 30, y - 11)), box = [bx, by, bx + w, by + 22];
+    if (pills.some(b => box[0] < b[2] + 4 && b[0] < box[2] + 4 && box[1] < b[3] + 3 && b[1] < box[3] + 3)) return;
+    box.label = cl.label; placed.push(box);
+    g.fillStyle = 'rgba(17,24,39,.82)'; g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(box[0], box[1], w, 22, 11); g.fill(); g.stroke();
+    g.fillStyle = clColor(k); g.beginPath(); g.arc(box[0] + 11, by + 11, 4, 0, 7); g.fill();
+    g.fillStyle = '#e5e7eb'; g.fillText(cl.label, box[0] + 19, by + 11.5);
+  });
+  if (mapView.k >= 5) {   // zoomed in: name some papers, avoiding the region pills, each other, the key and the edges
+    g.font = '11px system-ui, sans-serif';
+    const taken = placed.concat([[0, H - 56, 470, H]]);
+    MAP.xy.forEach((_, i) => {
+      if (dimmed(i)) return;
+      const [x, y] = mapXY(i), t = PAPERS[i].p.title, label = t.length > 40 ? t.slice(0, 38) + '…' : t, w = g.measureText(label).width;
+      const box = [x + 4, y - 10, x + 12 + w, y + 10];
+      if (x < 8 || y < 12 || box[2] > W - 8 || y > H - 12 || taken.some(b => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3])) return;
+      taken.push(box); g.fillStyle = 'rgba(229,231,235,.72)'; g.fillText(label, x + 8, y);
+    });
+  }
+}
+function renderLegend() {
+  $('map-legend').innerHTML = MAP.clusters.map((cl, k) => [cl, k]).sort((a, b) => b[0].n - a[0].n).map(([cl, k]) =>
+    `<button type="button" class="chip ${mapCluster === k ? 'on' : ''}" data-cl="${k}"><i style="background:${clColor(k)}"></i>${esc(cl.label)} <span>${cl.n}</span></button>`).join('');
+}
+function mapNearest(ev) {
+  const b = $('map-c').getBoundingClientRect(), mx = ev.clientX - b.left, my = ev.clientY - b.top;
+  let best = -1, bd = 100;   // ponytail: linear scan over ~5.5k points per mousemove; quadtree if it ever lags
+  MAP.xy.forEach((_, i) => { const [x, y] = mapXY(i), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } });
+  return [best, mx, my];
+}
+let drag = null;
+$('map-c').addEventListener('wheel', e => { e.preventDefault(); const b = e.target.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top, f = e.deltaY < 0 ? 1.25 : 0.8;
+  const k = Math.max(0.4, Math.min(40, mapView.k * f)), r = k / mapView.k;   // zoom about the cursor
+  mapView = {k, x: mx - (mx - mapView.x) * r, y: my - (my - mapView.y) * r};
+  drawMap(); }, {passive: false});
+$('map-c').addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, vx: mapView.x, vy: mapView.y, moved: false}; });
+addEventListener('pointerup', e => {
+  if (drag && !drag.moved && e.target === $('map-c')) { const [i] = mapNearest(e); if (i >= 0) { const {s} = PAPERS[i]; $('map-sel').innerHTML = card(s, {open: true}); $('map-sel').scrollIntoView({behavior: 'smooth', block: 'nearest'}); } }
+  drag = null; });
+addEventListener('pointermove', e => {
+  if (!MAP || $('v-map').classList.contains('hidden')) return;
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; mapView.x = drag.vx + dx; mapView.y = drag.vy + dy; drawMap(); return; }
+  if (e.target !== $('map-c')) { $('map-tip').classList.add('hidden'); return; }
+  const [i, mx, my] = mapNearest(e), tip = $('map-tip');
+  if (i < 0) { tip.classList.add('hidden'); return; }
+  const {p, s} = PAPERS[i];
+  tip.innerHTML = `<b>${esc(p.title)}</b><br><span class="au">${esc(p.authors.slice(0, 4).join(', '))}${p.authors.length > 4 ? ' et al.' : ''}</span><br><span class="meta">${when(s)} · ${esc(s.num)} · ${esc(MAP.clusters[MAP.cluster[i]].label)}</span>`;
+  tip.style.left = Math.min(mx + 14, $('map-c').clientWidth - 300) + 'px'; tip.style.top = (my + 14) + 'px'; tip.classList.remove('hidden');
+});
+$('map-q').addEventListener('input', renderMap); $('map-lab').onchange = drawMap; $('map-star').onchange = drawMap;
+$('map-reset').onclick = () => { mapView = {k: 1, x: 0, y: 0}; mapCluster = null; $('map-q').value = ''; renderMap(); };
+addEventListener('resize', () => { if (MAP && !$('v-map').classList.contains('hidden')) renderMap(); });
+
+// ---------- program view ----------
+let shown = 60;
+function filtered() {
+  // 'a b; c' = (a AND b) OR c
+  const q = $('f-q').value.toLowerCase().split(';').map(g => g.trim().split(/\s+/).filter(Boolean)).filter(g => g.length), au = $('f-author').value.trim().toLowerCase();
+  const day = $('f-day').value, t = $('f-time').value, code = $('f-code').value.trim().toUpperCase(), kind = $('f-kind').value, mn = $('f-mn').checked;
+  return S.filter(s => (!day || s.date === day) && (!t || s.start === t) && (!kind || s.kind === kind)
+    && (!code || s.codes.some(c => c.startsWith(code))) && (!q.length || q.some(g => g.every(w => s._hay.includes(w))))
+    && (!au || s._who.includes(au)) && (!mn || isMN(s)));
+}
+function renderProgram() {
+  const r = filtered();
+  $('p-count').textContent = `${r.length} of ${S.length} sessions`;
+  $('p-list').innerHTML = r.slice(0, shown).map(s => card(s)).join('');
+  $('p-more').classList.toggle('hidden', r.length <= shown);
+}
+
+// ---------- my TRB, conflicts, ics, share ----------
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+function conflicts(list) {
+  const out = [];
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j];
+    if (a.date === b.date && mins(a.start) < mins(b.end) && mins(b.start) < mins(a.end)) out.push([a, b]);
+  }
+  return out;
+}
+const mine = () => [...stars].map(u => BY[u]).filter(Boolean).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+function renderMy() {
+  const list = mine(), cf = conflicts(list), bad = new Set(cf.flat().map(s => s.uid));
+  $('my-conflicts').innerHTML = cf.length ? `<div class="card" style="border-color:#d33"><b>${cf.length} time conflict(s):</b><ul>${cf.map(([a, b]) =>
+    `<li>${DAYNAME[a.date]}: <b>${esc(a.num)}</b> ${esc(a.title)} (${fmt12(a.start)}–${fmt12(a.end)}) overlaps <b>${esc(b.num)}</b> ${esc(b.title)} (${fmt12(b.start)}–${fmt12(b.end)})</li>`).join('')}</ul></div>` : '';
+  $('my-list').innerHTML = list.length ? list.map(s => card(s, {conflict: bad.has(s.uid)})).join('') : '<p>No starred sessions yet. Tap ☆ on any session.</p>';
+}
+function icsEsc(x) { return String(x).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n'); }
+function fold(line) { const out = []; while (line.length > 74) { out.push(line.slice(0, 74)); line = ' ' + line.slice(74); } out.push(line); return out.join('\r\n'); }
+function makeICS(list) {
+  const dt = (d, t) => d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ev = list.map(s => ['BEGIN:VEVENT', `UID:${s.uid}@trb2027hub`, `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=${TZ}:${dt(s.date, s.start)}`, `DTEND;TZID=${TZ}:${dt(s.date, s.end)}`,
+    `SUMMARY:${icsEsc((s.num ? s.num + ' ' : '') + s.title)}`,
+    `DESCRIPTION:${icsEsc('Unofficial (program as of Nov 9 2026). Verify time and room in the official TRB app.\n' + (s.presiding.length ? 'Presiding: ' + s.presiding.join('; ') + '\n' : '') + s.papers.map(p => '- ' + p.title).join('\n'))}`,
+    'LOCATION:Washington DC (room: see official TRB app)', 'END:VEVENT'].map(fold).join('\r\n'));
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Choi Lab//TRB2027Hub//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); }
+function checkImport() {
+  const m = location.hash.match(/^#my=(.*)$/); if (!m) return;
+  const uids = decodeURIComponent(m[1]).split(',').filter(u => BY[u]);
+  history.replaceState(null, '', location.pathname + '#my');
+  if (!uids.length) return;
+  const box = $('my-import'); box.classList.remove('hidden');
+  box.innerHTML = `<b>A shared schedule with ${uids.length} sessions.</b> <button class="pri" id="imp-merge">Add them to my stars</button> <button id="imp-no">Ignore</button>
+     <ul>${uids.map(u => `<li>${esc(BY[u].num)} ${esc(BY[u].title)} · ${when(BY[u])}</li>`).join('')}</ul>`;
+  $('imp-merge').onclick = () => { uids.forEach(u => stars.add(u)); saveStars(); box.classList.add('hidden'); render(); };
+  $('imp-no').onclick = () => box.classList.add('hidden');
+}
+
+// ---------- lab view + paper pages ----------
+function labPapers() { return PAPERS.filter(({p}) => p.id && isLabPaper(p)).sort((a, b) => (a.s.date + a.s.start).localeCompare(b.s.date + b.s.start)); }
+function renderLab() {
+  $('lab-members').textContent = LAB.members.join(', ');
+  const lp = labPapers();
+  $('lab-list').innerHTML = `<table><tr><th>When</th><th>Paper</th><th>Session</th></tr>${lp.map(({p, s}) =>
+    `<tr><td>${when(s)}${p.poster ? '<br>board <b>' + esc(p.poster) + '</b>' : ''}</td><td><a href="#paper/${esc(p.id)}">${esc(p.title)}</a><br><span class="au">${p.authors.map(hl).join(', ')}</span></td>
+     <td>${esc(s.num)} ${esc(s.title)} <button class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}">${stars.has(s.uid) ? '★' : '☆'}</button></td></tr>`).join('')}</table>`;
+  const posters = lp.filter(x => x.p.poster);
+  $('lab-posters').innerHTML = posters.length ? `<ol>${posters.map(({p, s}) => `<li><b>${esc(p.poster)}</b> · ${when(s)} · ${esc(p.title)} <span class="meta">(${esc(s.num)} ${esc(s.title)})</span></li>`).join('')}</ol>` : '<p>No lab posters.</p>';
+}
+function renderPaper(id) {
+  const hit = PAPERS.find(x => x.p.id === id), el = $('v-paper');
+  if (!hit) { el.innerHTML = '<p>Paper not found.</p>'; return; }
+  const {p, s} = hit, x = (LAB.papers || {})[id] || {};
+  const link = (k, label) => x[k] ? `<a href="${esc(x[k])}" target="_blank" rel="noopener">${label}</a>` : `<span class="meta">${label}: coming soon</span>`;
+  el.innerHTML = `<p><a href="#lab">← Choi Lab @ TRB</a></p><h2>${esc(p.title)}</h2>
+    <p>${p.authors.map(hl).join(', ')}</p><p class="meta">${esc(p.id)}${p.poster ? ' · poster board ' + esc(p.poster) : ''}</p>
+    <h3>Abstract</h3><p>${x.abstract ? esc(x.abstract) : '<span class="meta">Abstract coming soon.</span>'}</p>
+    <div class="row">${link('pdf', 'PDF')} · ${link('code', 'Code')} · ${link('slides', 'Slides')}</div>
+    <h3>Session</h3>${card(s, {open: true})}`;
+}
+
+// ---------- now / next ----------
+function nowET() { return new Date().toLocaleString('sv-SE', {timeZone: TZ}).slice(0, 16).replace(' ', 'T'); }
+function renderNow() {
+  if (!$('now-at').value) $('now-at').value = nowET() < '2027-01-10' ? '2027-01-11T10:40' : nowET();
+  const [d, t] = $('now-at').value.split('T'), m = mins(t), only = $('now-mine').checked;
+  const pool = S.filter(s => s.date === d && (!only || stars.has(s.uid)));
+  const sortK = s => (stars.has(s.uid) ? 0 : s._lab ? 1 : 2) + s.start;
+  const now = pool.filter(s => mins(s.start) <= m && m < mins(s.end)).sort((a, b) => sortK(a).localeCompare(sortK(b)));
+  const next = pool.filter(s => mins(s.start) > m && mins(s.start) <= m + 180).sort((a, b) => (a.start + sortK(a)).localeCompare(b.start + sortK(b)));
+  const pre = nowET() < '2027-01-10' ? '<p class="meta">The meeting hasn\'t started, so a sample time is shown. Change it above.</p>' : '';
+  $('now-out').innerHTML = pre + `<h2>Now (${now.length})</h2>${now.map(s => card(s)).join('') || '<p class="meta">Nothing in progress.</p>'}
+    <h2>Next, within 3 hours (${next.length})</h2>${next.map(s => card(s)).join('') || '<p class="meta">Nothing coming up.</p>'}`;
+}
+
+// ---------- committees ----------
+function renderComm() {
+  const mycodes = new Set(mine().flatMap(s => s.codes));
+  const cs = S.filter(s => s.kind === 'committee').sort((a, b) => (a.date + a.start + a.num).localeCompare(b.date + b.start + b.num));
+  $('comm-list').innerHTML = `<table><tr><th></th><th>When</th><th>Committee</th><th>Chair</th></tr>${cs.map(s =>
+    `<tr><td><button class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}">${stars.has(s.uid) ? '★' : '☆'}</button></td><td>${when(s)}</td>
+     <td>${s.codes.some(c => mycodes.has(c)) && !stars.has(s.uid) ? '★ ' : ''}<b>${esc(s.num)}</b> ${esc(s.title)}</td><td>${esc(s.presiding.join('; '))}</td></tr>`).join('')}</table>`;
+}
+
+// ---------- find (embeddings) ----------
+let EMB = null, PEMB = null, embedder = null;
+async function loadVecs() {
+  if (EMB) return;
+  const [e, pe] = await Promise.all([fetch('data/emb.bin').then(r => r.arrayBuffer()), fetch('data/paper_emb.bin').then(r => r.arrayBuffer())]);
+  EMB = new Float32Array(e); PEMB = new Int8Array(pe);
+}
+
+// ---------- phantom collaborators ----------
+let AUTH = null, ADJ = null, ATLAS = null;
+async function buildAuthors() {
+  if (AUTH) return;
+  await loadVecs(); ATLAS = await fetch('data/atlas_links.json').then(r => r.json());
+  AUTH = new Map(); ADJ = new Map();
+  const link = (a, b) => { if (a === b) return; (ADJ.get(a) || ADJ.set(a, new Set()).get(a)).add(b); (ADJ.get(b) || ADJ.set(b, new Set()).get(b)).add(a); };
+  PAPERS.forEach(({p}, i) => {
+    p.authors.forEach((a, k) => p.authors.slice(k + 1).forEach(b => link(a, b)));
+    if (p.title.length < 20) return;   // skip "Panelist", "Welcome": no topical signal
+    for (const a of p.authors) { const x = AUTH.get(a) || AUTH.set(a, {v: new Float32Array(D), idx: []}).get(a); x.idx.push(i); for (let d = 0; d < D; d++) x.v[d] += PEMB[i * D + d]; }
+  });
+  for (const x of AUTH.values()) { let n = 0; for (let d = 0; d < D; d++) n += x.v[d] ** 2; n = Math.sqrt(n) || 1; for (let d = 0; d < D; d++) x.v[d] /= n; }
+  ATLAS.coauthors.forEach(([a, b]) => link(a, b));
+  $('authors').innerHTML = [...AUTH.keys()].sort().map(a => `<option value="${esc(a)}">`).join('');
+}
+function within(seeds, hops) {
+  const seen = new Set(seeds); let front = [...seeds];
+  for (let h = 0; h < hops; h++) { const nx = []; for (const a of front) for (const b of ADJ.get(a) || []) if (!seen.has(b)) { seen.add(b); nx.push(b); } front = nx; }
+  return seen;
+}
+async function renderMeetFor(seeds) {
+  await buildAuthors();
+  seeds = seeds.filter(a => AUTH.has(a));
+  if (!seeds.length) { $('meet-msg').textContent = 'That name has no papers in the program. Pick one from the suggestions.'; return; }
+  $('meet-msg').textContent = '';
+  const q = new Float32Array(D); seeds.forEach(a => AUTH.get(a).v.forEach((x, d) => { q[d] += x; }));
+  const near = within(seeds, 2), atl = new Set(seeds.flatMap(a => ATLAS.phantoms[a] || []));
+  const ranked = [...AUTH].filter(([a]) => !near.has(a)).map(([a, x]) => { let sc = 0; for (let d = 0; d < D; d++) sc += q[d] * x.v[d]; return [a, sc / seeds.length]; })
+    .sort((a, b) => (atl.has(b[0]) - atl.has(a[0])) * 0.02 + b[1] - a[1]).slice(0, 25);
+  $('meet-out').innerHTML = `<p class="meta">For: ${seeds.map(esc).join(', ')}. Excluded ${near.size - seeds.length} people within 2 coauthor hops.</p><table><tr><th>Person</th><th>Fit</th><th>Where to find them at TRB</th></tr>${ranked.map(([a, sc]) =>
+    `<tr><td><b>${esc(a)}</b>${atl.has(a) ? ' ⚡' : ''}</td><td>${sc.toFixed(2)}</td><td>${AUTH.get(a).idx.map(i => { const {p, s} = PAPERS[i];
+      return `<div>${esc(p.title)}<br><span class="meta">${when(s)}${p.poster ? ' · board ' + esc(p.poster) : ''} · ${esc(s.num)} ${esc(s.title)}</span> <button class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}">${stars.has(s.uid) ? '★' : '☆'}</button></div>`; }).join('')}</td></tr>`).join('')}</table>`;
+}
+async function findSimilar() {
+  const q = $('find-q').value.trim(); if (!q) return;
+  const msg = $('find-msg');
+  try {
+    if (!embedder) {
+      msg.textContent = 'Loading the embedding model (first time only)…';
+      const [, tf] = await Promise.all([loadVecs(), import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3')]);
+      embedder = await tf.pipeline('feature-extraction', EMB_MODEL, {dtype: 'q8'});
+    }
+    msg.textContent = 'Embedding…';
+    const v = (await embedder([q], {pooling: 'cls', normalize: true})).tolist()[0];
+    const dot = (arr, i, scale) => { let x = 0; for (let d = 0; d < D; d++) x += v[d] * arr[i * D + d]; return x / scale; };
+    const top = (n, k, f) => [...Array(n).keys()].map(i => [i, f(i)]).sort((a, b) => b[1] - a[1]).slice(0, k);
+    const ts = top(S.length, 10, i => dot(EMB, i, 1));
+    const seen = new Set(), tp = top(PAPERS.length, 40, i => dot(PEMB, i, 127)).filter(([i]) => { const id = PAPERS[i].p.id || i; if (seen.has(id)) return false; seen.add(id); return true; }).slice(0, 15);
+    $('find-out').innerHTML = `<h2>Sessions to attend</h2>${ts.map(([i, sc]) => card(S[i], {extra: ` · similarity ${sc.toFixed(2)}`})).join('')}
+      <h2>Papers to look at</h2><table>${tp.map(([i, sc]) => { const {p, s} = PAPERS[i]; return `<tr><td>${sc.toFixed(2)}</td><td><b>${esc(p.title)}</b><br><span class="au">${p.authors.map(hl).join(', ')}</span></td>
+        <td>${when(s)}${p.poster ? '<br>board ' + esc(p.poster) : ''}<br><span class="meta">${esc(s.num)} ${esc(s.title)}</span> <button class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}">${stars.has(s.uid) ? '★' : '☆'}</button></td></tr>`; }).join('')}</table>`;
+    msg.textContent = '';
+  } catch (err) { msg.textContent = 'Could not load the model (needs internet the first time): ' + err.message; }
+}
+
+// ---------- socials / who's here (static json + optional moderated sheet CSV) ----------
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const [h, ...body] = rows; return body.filter(r => r.some(Boolean)).map(r => Object.fromEntries(h.map((k, i) => [k.trim().toLowerCase(), (r[i] || '').trim()])));
+}
+async function loadList(json, csvUrl, defaults) {
+  const base = (await fetch(json).then(r => r.json())).items;
+  if (!csvUrl) return base;
+  try { return base.concat(parseCSV(await fetch(csvUrl).then(r => r.text())).map(x => ({...defaults, ...x}))); } catch { return base; }
+}
+const safeUrl = u => /^https?:\/\//.test(u || '') ? u : '';
+async function renderSocials() {
+  const f = LAB.forms || {};
+  const items = (await loadList('data/socials.json', f.approved_social_csv, {status: 'reported'})).sort((a, b) => ((a.date || '9') + (a.start || '')).localeCompare((b.date || '9') + (b.start || '')));
+  const cardOf = x => `<div class="card"><span class="pill st-${esc(x.status)}">${esc(x.status)}</span> <b>${esc(x.name)}</b>
+    <div class="meta">${x.date ? DAYNAME[x.date] || esc(x.date) : 'Date TBD'}${x.start ? ' · ' + fmt12(x.start) : ''}${x.end ? '–' + fmt12(x.end) : ''} · ${esc(x.venue || 'Venue TBD')} · Host: ${esc(x.host || '?')}</div>
+    ${x.note ? `<div>${esc(x.note)}</div>` : ''}${safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">source</a>` : ''}</div>`;
+  const rec = items.filter(x => (x.type || 'reception') === 'reception'), soc = items.filter(x => x.type === 'social');
+  $('soc-list').innerHTML = `<h2>Socials <span class="meta">casual, interest-based</span></h2>` + (soc.map(cardOf).join('') ||
+      `<div class="card meta">No socials yet. Ideas: chess or poker night · morning run on the National Mall · CrossFit drop-in · Women in Transportation meetup · Latinx in Transportation meetup · …</div>`)
+    + `<h2>Receptions <span class="meta">formal, hosted</span></h2>` + rec.map(cardOf).join('');
+}
+async function renderWho() {
+  const f = LAB.forms || {};
+  if (f.whoshere) { $('who-form').href = f.whoshere; $('who-form').classList.remove('hidden'); } else $('who-noform').textContent = 'The sign-up form isn\'t set up yet.';
+  const items = await loadList('data/whoshere.json', f.approved_whoshere_csv, {});
+  $('who-list').innerHTML = items.length ? `<table><tr><th>Name</th><th>Affiliation</th><th>Connection</th><th>Days</th><th>Find me</th></tr>${items.map(x =>
+    `<tr><td>${esc(x.name)}</td><td>${esc(x.affiliation)}</td><td>${esc(x.connection)}</td><td>${esc(x.days)}</td><td>${esc(x.contact)}</td></tr>`).join('')}</table>` : '<p class="meta">No one has signed up yet.</p>';
+}
+
+// ---------- digest ----------
+function digest() {
+  const list = mine();
+  const byDay = {}; list.forEach(s => (byDay[s.date] ||= []).push(s));
+  return `# TRB 2027: what we saw\n\n_Choi Lab, University of Minnesota · written by: ____ · date: _____\n\n## Top 3 takeaways\n1. \n2. \n3. \n\n## Trends worth tracking\n- \n\n## People to follow up with\n| Name | Affiliation | Why | Next step |\n|---|---|---|---|\n|  |  |  |  |\n\n` +
+    Object.keys(byDay).sort().map(d => `## ${DAYNAME[d]}\n\n` + byDay[d].map(s =>
+      `### ${s.num} ${s.title}\n_${fmt12(s.start)}–${fmt12(s.end)}${s.codes.length ? ' · ' + s.codes.join(', ') : ''}_\n\n- Attended by: \n- Key points: \n- Papers worth reading:\n${s.papers.slice(0, 12).map(p => `  - [ ] ${p.title} (${p.id || ''}) — ${p.authors.slice(0, 3).join(', ')}${p.authors.length > 3 ? ' et al.' : ''}`).join('\n')}\n- Relevance to our work: \n`).join('\n')).join('\n') +
+    (list.length ? '' : '_Star sessions in the Program tab to fill this in._\n') + `\n## Ideas for our next papers\n- \n\n---\nProgram content © Transportation Research Board (snapshot as of Nov 9, 2026).\n`;
+}
+
+// ---------- routing ----------
+function route() {
+  const h = location.hash.slice(1) || 'home';
+  if (h === 'suggest') { history.replaceState(null, '', '#socials'); setTimeout(() => { $('soc-suggest').open = true; $('soc-suggest').scrollIntoView({block: 'start'}); $('soc-sub').querySelector('input').focus(); }, 0); return route(); }
+  const view = h.startsWith('paper/') ? 'paper' : h.startsWith('my') ? 'my' : (VIEWS.some(([k]) => k === h) || h === 'digest' ? h : 'home');
+  document.querySelectorAll('main > section').forEach(el => el.classList.toggle('hidden', el.id !== 'v-' + view));
+  $('nav').innerHTML = VIEWS.map(([k, l]) => `<a href="#${k}" class="${k === view ? 'on' : ''}"${k === view ? ' aria-current="page"' : ''}>${l}${k === 'my' && stars.size ? ` (${stars.size})` : ''}</a>`).join('');
+  const nav = $('nav'), on = nav.querySelector('.on');   // keep the active tab visible when the bar scrolls
+  if (on && (on.offsetLeft < nav.scrollLeft || on.offsetLeft + on.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollLeft = on.offsetLeft - 24;
+  return {view, arg: h.split('/')[1]};
+}
+function render() {
+  const {view, arg} = route();
+  ({home: renderHome, map: renderMap, program: renderProgram, my: renderMy, lab: renderLab, now: renderNow, comm: renderComm, socials: renderSocials, who: renderWho,
+    digest: () => { $('dg-out').textContent = digest(); }, paper: () => renderPaper(arg), find: () => {}, meet: () => buildAuthors()})[view]();
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const st = e.target.closest('[data-star]'); if (st) return toggleStar(st.dataset.star);
+  const t = e.target.closest('.s h3');   // clicking a session title toggles its paper list
+  if (t) { const d = t.closest('.s').querySelector('details'); if (d) d.open = !d.open; return; }
+  const cl = e.target.closest('[data-cl]'); if (cl) { const k = +cl.dataset.cl; mapCluster = mapCluster === k ? null : k; renderLegend(); drawMap(); return; }
+  const c = e.target.closest('[data-code]'); if (c) { $('f-code').value = c.dataset.code; shown = 60; location.hash = 'program'; render(); }
+});
+['f-q', 'f-author', 'f-code'].forEach(id => $(id).addEventListener('input', () => { shown = 60; renderProgram(); }));
+['f-day', 'f-time', 'f-kind', 'f-mn'].forEach(id => $(id).addEventListener('change', () => { shown = 60; renderProgram(); }));
+$('p-more').onclick = () => { shown += 100; renderProgram(); };
+$('my-ics').onclick = () => download('my-trb-2027.ics', makeICS(mine()), 'text/calendar');
+$('my-share').onclick = async () => {
+  const url = location.origin + location.pathname + '#my=' + encodeURIComponent([...stars].join(','));
+  try { await navigator.clipboard.writeText(url); $('my-msg').textContent = 'Link copied.'; } catch { prompt('Copy this link:', url); }
+};
+$('my-clear').onclick = () => { if (confirm('Remove all stars?')) { stars.clear(); saveStars(); render(); } };
+$('now-at').onchange = renderNow; $('now-mine').onchange = renderNow;
+$('now-reset').onclick = () => { $('now-at').value = nowET(); renderNow(); };
+$('find-go').onclick = findSimilar;
+$('meet-go').onclick = () => renderMeetFor([$('meet-who').value.trim()]);
+$('meet-lab').onclick = () => renderMeetFor(LAB.members);
+// Social/reception submissions -> moderation queue (Google Form, forms.social_post). Hidden by gateSubmissions() until configured.
+// Submissions stay hidden until a moderated Google Form is configured (lab.json > forms.social_post.url).
+function gateSubmissions() {
+  const on = !!((LAB.forms || {}).social_post || {}).url;
+  document.querySelectorAll('.suggest-link').forEach(el => el.classList.toggle('hidden', !on));
+  $('soc-suggest').classList.toggle('hidden', !on); $('soc-soon').classList.toggle('hidden', on);
+}
+$('soc-sub').onsubmit = async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target)), cfg = (LAB.forms || {}).social_post, msg = $('soc-sub-msg');
+  if (cfg && cfg.url) {
+    const fd = new FormData(); Object.entries(cfg.fields).forEach(([k, entry]) => fd.append(entry, data[k] || ''));
+    try { await fetch(cfg.url, {method: 'POST', mode: 'no-cors', body: fd}); e.target.reset(); msg.textContent = 'Thanks! It will appear after a moderator reviews it.'; }
+    catch { msg.textContent = 'Submission failed. Please try again.'; }
+  }
+};
+$('dg-dl').onclick = () => download('trb2027-digest.md', digest(), 'text/markdown');
+window.addEventListener('hashchange', () => { checkImport(); render(); });
+load().then(() => { gateSubmissions(); checkImport(); render(); });
+</script>
+</body>
+</html>

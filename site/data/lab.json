@@ -1,0 +1,98 @@
+{
+ "_note": "Edit me. members: name exactly as printed in the TRB program. papers: per-paper link slots, keyed by TRB paper ID.",
+ "pi": "Seongjin Choi",
+ "members": [
+  "Seongjin Choi",
+  "Guoliang Feng",
+  "Lindong Liu",
+  "Christopher Cheong",
+  "Pouya Parsa"
+ ],
+ "mn_authors": [
+  "Seongjin Choi",
+  "Guoliang Feng",
+  "Lindong Liu",
+  "Christopher Cheong",
+  "Pouya Parsa",
+  "Michael Levin",
+  "Alireza Khani",
+  "Kwangho Baek",
+  "Nichole Morris"
+ ],
+ "mn_keywords": [
+  "Minnesota",
+  "MnDOT",
+  "Twin Cities",
+  "Saint Paul",
+  "St. Paul",
+  "Minneapolis",
+  "University of Minnesota",
+  "Center for Transportation Studies"
+ ],
+ "papers": {
+  "TRBAM-27-02323": {
+   "abstract": "",
+   "pdf": "",
+   "code": "",
+   "slides": ""
+  },
+  "TRBAM-27-03412": {
+   "abstract": "",
+   "pdf": "",
+   "code": "",
+   "slides": ""
+  },
+  "TRBAM-27-03414": {
+   "abstract": "",
+   "pdf": "",
+   "code": "",
+   "slides": ""
+  },
+  "TRBAM-27-03430": {
+   "abstract": "",
+   "pdf": "",
+   "code": "",
+   "slides": ""
+  },
+  "TRBAM-27-03432": {
+   "abstract": "",
+   "pdf": "",
+   "code": "",
+   "slides": ""
+  },
+  "TRBAM-27-03772": {
+   "abstract": "",
+   "pdf": "",
+   "code": "",
+   "slides": ""
+  },
+  "TRBAM-27-06137": {
+   "abstract": "",
+   "pdf": "",
+   "code": "",
+   "slides": ""
+  }
+ },
+ "forms": {
+  "_how": "See CLAUDE.md 'Moderation'. social_post: Google Form formResponse URL plus entry.* ids per field. approved_*_csv: published-to-web CSV of the sheet's Approved tab.",
+  "moderator_email": "",
+  "social_post": {
+   "url": "",
+   "fields": {
+    "type": "",
+    "name": "",
+    "host": "",
+    "date": "",
+    "start": "",
+    "end": "",
+    "venue": "",
+    "url": "",
+    "note": "",
+    "submitter": ""
+   }
+  },
+  "whoshere": "",
+  "approved_social_csv": "",
+  "approved_whoshere_csv": ""
+ }
+}
