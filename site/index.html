@@ -213,6 +213,10 @@ table.meet td:first-child { min-width: 140px; }
 .card.soc { position: relative; padding-right: 72px; } .card.soc > .star { position: absolute; top: 14px; right: 14px; float: none; }
 .tag.k-reception { background: #fde8ec; color: #7a0019; } .tag.k-social { background: #e6f6ee; color: #1d5c3a; }
 .home-link { color: inherit; text-decoration: none; } .home-link:hover { color: var(--acc); }
+.atlas-cta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px;
+  background: #0f1117; color: #e5e7eb; text-decoration: none; border: 1px solid #1f2937; }
+.atlas-cta b { color: #7dd3fc; } .atlas-cta span { color: #9ca3af; font-size: 13px; } .atlas-cta:hover b { text-decoration: underline; }
+.lab-cta { background: linear-gradient(135deg, #7a0019, #a3243b); border-color: #7a0019; } .lab-cta b { color: #ffcc33; } .lab-cta span { color: #f3d7dd; }
 </style>
 </head>
 <body>
@@ -238,6 +242,7 @@ table.meet td:first-child { min-width: 140px; }
   <section id="v-map" class="hidden">
     <h2>Topic map</h2>
     <p class="meta">Every TRB 2027 paper, placed so that papers on similar topics sit close together. Positions come from UMAP of the title embeddings, and colors mark 22 topic regions. Scroll to zoom, drag to pan, hover for details, and click a point to open its session. Click a cluster chip to focus it.</p>
+    <a class="atlas-cta" href="https://choi-seongjin.umn.edu/transport-atlas/topic_space.html" target="_blank" rel="noopener"><b>Try the full Transport Atlas →</b><span>The same kind of map for 122,939 papers from 34 top transportation journals, with author trajectories, coauthor networks and phantom collaborators.</span></a>
     <div class="row"><input id="map-q" placeholder="Highlight keyword or author" style="min-width:240px"> <label><input type="checkbox" id="map-lab" checked> Choi Lab</label> <label><input type="checkbox" id="map-star" checked> My stars</label> <button id="map-reset">Reset view</button></div>
     <div class="map-wrap"><canvas id="map-c"></canvas><div id="map-tip" class="map-tip hidden"></div>
       <div class="map-key"><span><i class="k-lab"></i>Choi Lab</span><span><i class="k-star"></i>My stars</span><span><i class="k-hit"></i>Search match</span></div></div>
@@ -278,6 +283,8 @@ table.meet td:first-child { min-width: 140px; }
 
   <!-- CHOI LAB -->
   <section id="v-lab" class="hidden">
+    <h2>Choi Lab @ TRB 2027</h2>
+    <a class="atlas-cta lab-cta" href="https://choi-seongjin.umn.edu/" target="_blank" rel="noopener"><b>Choi Lab, University of Minnesota →</b><span>choi-seongjin.umn.edu · AI/ML for transportation: generative models, LLM/VLM agents, autonomous driving</span></a>
     <p>Papers by Choi Lab members at TRB 2027 (<span id="lab-members"></span>). Coauthors from other groups appear as listed in the program.</p>
     <div id="lab-list"></div>
     <h2>Poster path</h2>
