@@ -4,7 +4,7 @@
 import { pipeline } from '@huggingface/transformers';
 import fs from 'fs';
 const MODEL = 'Xenova/bge-small-en-v1.5';
-const { sessions } = JSON.parse(fs.readFileSync('site/data/program.json'));
+const { sessions } = JSON.parse(fs.readFileSync('build/program.json'));
 const embed = await pipeline('feature-extraction', MODEL, { dtype: 'q8' });
 const enc = async (texts) => (await embed(texts, { pooling: 'cls', normalize: true })).tolist();
 const D = 384, out = new Float32Array(sessions.length * D);

@@ -390,7 +390,7 @@ function isMN(s) {
                  || s.presiding.some(a => LAB.mn_authors.includes(a));
 }
 async function load() {
-  const [prog, lab] = await Promise.all([fetch('data/program.json').then(r => r.json()), fetch('data/lab.json').then(r => r.json())]);
+  const [prog, lab] = await Promise.all([fetch('data/program.dat').then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()), fetch('data/lab.json').then(r => r.json())]);
   S = prog.sessions; LAB = lab;
   for (const s of S) {
     BY[s.uid] = s;

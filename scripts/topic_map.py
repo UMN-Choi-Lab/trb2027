@@ -9,7 +9,7 @@ from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
 
 ROOT = Path(__file__).resolve().parents[1]
-S = json.load(open(ROOT / "site/data/program.json"))["sessions"]
+S = json.load(open(ROOT / "build/program.json"))["sessions"]
 titles = [p["title"] for s in S for p in s["papers"]]
 X = np.fromfile(ROOT / "site/data/paper_emb.bin", dtype=np.int8).reshape(-1, 384).astype(np.float32) / 127
 assert len(X) == len(titles), (len(X), len(titles))

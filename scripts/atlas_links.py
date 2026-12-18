@@ -19,7 +19,7 @@ for n in net["nodes"]:
     if ", " in n["label"]:
         last, first = n["label"].split(", ", 1)
         by_name[norm(first + " " + last)].append(n["id"])
-S = json.load(open(ROOT / "site/data/program.json"))["sessions"]
+S = json.load(open(ROOT / "build/program.json"))["sessions"]
 trb = {a for s in S for p in s["papers"] for a in p["authors"]}
 id2a = {by_name[norm(a)][0]: a for a in trb if len(by_name.get(norm(a), [])) == 1}
 co = sorted({tuple(sorted((id2a[e["source"]], id2a[e["target"]]))) for e in net["edges"]

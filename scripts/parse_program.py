@@ -2,12 +2,13 @@
 
 Usage: python3 scripts/parse_program.py   (runs pdftotext itself; self-checks at the end)
 """
-import json, re, subprocess, sys
+import gzip, json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PDF = ROOT / "data/TRB_2027_Program.pdf"
-OUT = ROOT / "site/data/program.json"
+OUT = ROOT / "build/program.json"  # build-time only; the site ships the gzipped copy below
+PACKED = ROOT / "site/data/program.dat"
 
 DAYS = {"Sunday": "2027-01-10", "Monday": "2027-01-11", "Tuesday": "2027-01-12",
         "Wednesday": "2027-01-13", "Thursday": "2027-01-14"}
@@ -151,7 +152,9 @@ def main():
     assert set(got_ids) == raw_ids, raw_ids ^ set(got_ids)
     no_auth = [p["id"] for s in sessions for p in s["papers"] if p["id"] and not p["authors"]]
     OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps({"asOf": "2026-11-09", "sessions": sessions}, ensure_ascii=False))
+    raw = json.dumps({"asOf": "2026-11-09", "sessions": sessions}, ensure_ascii=False)
+    OUT.write_text(raw)
+    PACKED.write_bytes(gzip.compress(raw.encode(), mtime=0))  # mtime=0: identical bytes on re-parse
     print(f"sessions={len(sessions)} papers={len(got_ids)} unique_ids={len(raw_ids)} "
           f"posters={sum(1 for s in sessions for p in s['papers'] if p['poster'])} "
           f"no_authors={len(no_auth)} {no_auth[:10]}")
