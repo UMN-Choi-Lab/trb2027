@@ -8,6 +8,8 @@ const errors = []; page.on('pageerror', e => errors.push(e.message));
 await page.goto(B); await page.waitForSelector('#home-tiles .tile'); console.log('home tiles:', (await page.$$('#home-tiles .tile')).length);
 await page.screenshot({ path: 'build/home.png' });
 await page.fill('#home-q', 'diffusion'); await page.press('#home-q', 'Enter'); await page.waitForSelector('#p-list .s'); console.log('home search ->', await page.textContent('#p-count'));
+await page.goto(B); await page.waitForSelector('#home-q'); await page.fill('#home-q', 'Seongjin Choi'); await page.press('#home-q', 'Enter'); await page.waitForSelector('#p-list .s');
+const byName = await page.textContent('#p-count'); assert(parseInt(byName) === 5, byName); console.log('home search by name ->', byName);
 await page.fill('#f-q', '');
 await page.click('#p-list .s:nth-child(2) h3'); assert(await page.$eval('#p-list .s:nth-child(2) details', d => d.open)); console.log('title click opens papers: ok');
 const total = await page.textContent('#p-count'); console.log('program:', total);

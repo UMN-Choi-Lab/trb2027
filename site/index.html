@@ -253,7 +253,7 @@ table.meet td:first-child { min-width: 140px; }
   <!-- PROGRAM -->
   <section id="v-program" class="hidden">
     <div class="filters program-filters">
-      <label class="field field-wide"><span>Keywords (separate with ;)</span><input id="f-q" placeholder="e.g. diffusion; vision-language"></label>
+      <label class="field field-wide"><span>Keywords or names (separate with ;)</span><input id="f-q" placeholder="e.g. diffusion; Seongjin Choi"></label>
       <label class="field field-wide"><span>Author or presider</span><input id="f-author" placeholder="Search by name"></label>
       <label class="field"><span>Day</span><select id="f-day"><option value="">All days</option></select></label>
       <label class="field"><span>Start time</span><select id="f-time"><option value="">Any start time</option></select></label>
@@ -396,6 +396,7 @@ async function load() {
     BY[s.uid] = s;
     s._hay = [s.num, s.title, s.desc, s.sponsors.join(' '), ...s.papers.map(p => p.title + ' ' + (p.id || ''))].join(' ').toLowerCase();
     s._who = [...s.presiding, ...s.papers.flatMap(p => p.authors)].join(' | ').toLowerCase();
+    s._hay += ' | ' + s._who;   // keyword search (incl. the home search box) also matches author/presider names
     s._lab = s.papers.some(isLabPaper);
     for (const p of s.papers) PAPERS.push({p, s});
   }
