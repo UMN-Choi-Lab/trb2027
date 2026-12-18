@@ -36,6 +36,11 @@ await page.goto(B + '#paper/TRBAM-27-03412'); await page.waitForSelector('#v-pap
 await page.goto(B + '#now'); await page.waitForSelector('#now-out h2'); console.log('now:', (await page.$$eval('#now-out h2', h => h.map(x => x.textContent))).join(' | '));
 await page.goto(B + '#comm'); await page.waitForSelector('#comm-list tr'); console.log('committee rows:', await page.$$eval('#comm-list tr', r => r.length - 1));
 await page.goto(B + '#socials'); await page.waitForSelector('#soc-list .card'); console.log('socials:', await page.$$eval('#soc-list h2', r => r.map(x => x.textContent).join(' | ')), await page.$$eval('#soc-list .card', r => r.length));
+await page.goto(B + '#socials'); await page.waitForSelector('#soc-list .card.soc .star');
+await page.click('#soc-list .card.soc .star'); await page.goto(B + '#my'); await page.waitForSelector('#my-list .s');
+const icsS = await page.evaluate(() => makeICS(mine())); assert(icsS.includes('SUMMARY:Exhibit Hall Opening Reception') && icsS.includes('Not part of the official TRB program') && icsS.includes('LOCATION:Exhibit Hall'), icsS.slice(-600));
+console.log('social starred -> My TRB + ics: ok');
+await page.click('.home-link'); await page.waitForSelector('#home-tiles .tile'); console.log('title -> home: ok');
 await page.goto(B + '#digest'); console.log('digest chars:', (await page.textContent('#dg-out')).length);
 await page.goto(B + '#find'); await page.fill('#find-q', 'Vision-language-action model for cooperative autonomous driving negotiation');
 await page.click('#find-go'); await page.waitForSelector('#find-out h2', { timeout: 120000 });

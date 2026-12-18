@@ -200,6 +200,9 @@ footer { margin-block: 28px; padding: 24px; border-top: 1px solid var(--line); c
 .srow .star { float: none; }
 th.num, td.num { width: 56px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 table.meet td:first-child { min-width: 140px; }
+.card.soc { position: relative; padding-right: 72px; } .card.soc > .star { position: absolute; top: 14px; right: 14px; float: none; }
+.tag.k-reception { background: #fde8ec; color: #7a0019; } .tag.k-social { background: #e6f6ee; color: #1d5c3a; }
+.home-link { color: inherit; text-decoration: none; } .home-link:hover { color: var(--acc); }
 </style>
 </head>
 <body>
@@ -207,7 +210,7 @@ table.meet td:first-child { min-width: 140px; }
   <a href="https://trb-annual-meeting.nationalacademies.org/home" target="_blank" rel="noopener">Verify times and rooms in the official TRB app.</a></div>
 <header>
   <p class="eyebrow">Independent meeting companion</p>
-  <h1>TRB 2027 Program Hub</h1>
+  <h1><a class="home-link" href="#home">TRB 2027 Program Hub</a></h1>
   <p class="header-meta">Jan 10–14, 2027 · Washington, DC</p>
   <div class="header-row"><p class="header-credit">Built by the <a href="https://choi-seongjin.umn.edu/" target="_blank" rel="noopener">Choi Lab</a>, University of Minnesota</p><a class="suggest-link" href="#suggest">＋ Suggest a social</a></div>
   <p class="nav-hint" id="nav-hint">Scroll sideways for more sections.</p>
@@ -349,7 +352,7 @@ const D = 384, TZ = 'America/New_York';
 const VIEWS = [['home','Home'],['program','Program'],['map','Map'],['my','My TRB'],['lab','Choi Lab'],['now','Now/Next'],['comm','Committees'],
                ['find','Find'],['meet','Phantoms'],['socials','Socials'],['who',"Who's here"]];   // digest: linked from My TRB
 const DAYNAME = {'2027-01-10':'Sun Jan 10','2027-01-11':'Mon Jan 11','2027-01-12':'Tue Jan 12','2027-01-13':'Wed Jan 13','2027-01-14':'Thu Jan 14'};
-let S = [], LAB = {}, BY = {}, PAPERS = [];   // PAPERS: flat [{p, s}] in embed order
+let S = [], LAB = {}, BY = {}, PAPERS = [], SOCIALS = [];   // PAPERS: flat [{p, s}] in embed order
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt12 = t => { let [h,m] = t.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(m).padStart(2,'0')} ${ap}`; };
@@ -379,6 +382,17 @@ async function load() {
     s._lab = s.papers.some(isLabPaper);
     for (const p of s.papers) PAPERS.push({p, s});
   }
+  // receptions/socials with a known date+start become starrable events (My TRB, conflicts, .ics, share link)
+  SOCIALS = (await loadList('data/socials.json', (LAB.forms || {}).approved_social_csv, {status: 'reported', type: 'social'}))
+    .sort((a, b) => ((a.date || '9') + (a.start || '')).localeCompare((b.date || '9') + (b.start || '')));
+  for (const x of SOCIALS) {
+    if (!/^2027-01-\d\d$/.test(x.date || '') || !/^\d\d:\d\d$/.test(x.start || '')) continue;
+    const end = /^\d\d:\d\d$/.test(x.end || '') ? x.end : (m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)(mins(x.start) + 90);
+    const uid = `soc_${(x.name || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16)}_${x.date.slice(-2)}${x.start.replace(':', '')}`;
+    x._ev = BY[uid] = {uid, num: '', title: x.name, date: x.date, start: x.start, end, kind: x.type || 'reception', social: true, venue: x.venue || '',
+      presiding: [], sponsors: [], codes: [], papers: [], _lab: false, url: safeUrl(x.url),
+      desc: [x.host && 'Host: ' + x.host, x.venue && 'Venue: ' + x.venue, x.note, !x.end && 'End time not announced.'].filter(Boolean).join(' · ')};
+  }
   const days = [...new Set(S.map(s => s.date))].sort(), times = [...new Set(S.map(s => s.start))].sort();
   $('f-day').innerHTML += days.map(d => `<option value="${d}">${DAYNAME[d]}</option>`).join('');
   $('f-time').innerHTML += times.map(t => `<option value="${t}">${fmt12(t)}</option>`).join('');
@@ -393,7 +407,7 @@ function card(s, opts = {}) {
   return `<div class="s ${s._lab ? 'lab' : ''} ${opts.conflict ? 'conflict' : ''}">
     <button type="button" class="star ${stars.has(s.uid) ? 'on' : ''}" data-star="${esc(s.uid)}" aria-pressed="${stars.has(s.uid)}" aria-label="Save to My TRB: ${esc(s.num)} ${esc(s.title)}" title="${stars.has(s.uid) ? 'Remove from My TRB' : 'Add to My TRB'}">${stars.has(s.uid) ? '★' : '☆'}</button>
     <h3><span class="num">${esc(s.num)}</span>${esc(s.title)}</h3>
-    <div class="meta">${when(s)}${s.presiding.length ? ' · Presiding: ' + s.presiding.map(hl).join('; ') : ''}${opts.extra || ''}</div>
+    <div class="meta">${when(s)}${s.venue ? ' · ' + esc(s.venue) : ''}${s.presiding.length ? ' · Presiding: ' + s.presiding.map(hl).join('; ') : ''}${opts.extra || ''}</div>
     <div>${s.kind !== 'session' ? `<span class="tag k-${s.kind}">${s.kind}</span>` : ''}${s._lab ? '<span class="tag lab">Choi Lab</span>' : ''}${s.codes.map(c => `<button type="button" class="tag" data-code="${esc(c)}" aria-label="Filter by committee ${esc(c)}">${esc(c)}</button>`).join('')}</div>
     ${s.desc || papers ? `<details ${opts.open ? 'open' : ''}><summary>${s.papers.length ? s.papers.length + ' papers' : 'details'}</summary>
       ${s.desc ? `<div class="desc">${esc(s.desc)}</div>` : ''}${papers ? `<ul class="papers">${papers}</ul>` : ''}</details>` : ''}
@@ -563,8 +577,9 @@ function makeICS(list) {
   const ev = list.map(s => ['BEGIN:VEVENT', `UID:${s.uid}@trb2027hub`, `DTSTAMP:${stamp}`,
     `DTSTART;TZID=${TZ}:${dt(s.date, s.start)}`, `DTEND;TZID=${TZ}:${dt(s.date, s.end)}`,
     `SUMMARY:${icsEsc((s.num ? s.num + ' ' : '') + s.title)}`,
-    `DESCRIPTION:${icsEsc('Unofficial (program as of Nov 9 2026). Verify time and room in the official TRB app.\n' + (s.presiding.length ? 'Presiding: ' + s.presiding.join('; ') + '\n' : '') + s.papers.map(p => '- ' + p.title).join('\n'))}`,
-    'LOCATION:Washington DC (room: see official TRB app)', 'END:VEVENT'].map(fold).join('\r\n'));
+    s.social ? `DESCRIPTION:${icsEsc('Not part of the official TRB program. ' + s.desc + (s.url ? '\n' + s.url : ''))}`
+             : `DESCRIPTION:${icsEsc('Unofficial (program as of Nov 9 2026). Verify time and room in the official TRB app.\n' + (s.presiding.length ? 'Presiding: ' + s.presiding.join('; ') + '\n' : '') + s.papers.map(p => '- ' + p.title).join('\n'))}`,
+    `LOCATION:${icsEsc(s.social ? (s.venue || 'Washington DC (venue TBD)') : 'Washington DC (room: see official TRB app)')}`, 'END:VEVENT'].map(fold).join('\r\n'));
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Choi Lab//TRB2027Hub//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); }
@@ -717,8 +732,8 @@ async function loadList(json, csvUrl, defaults) {
 const safeUrl = u => /^https?:\/\//.test(u || '') ? u : '';
 async function renderSocials() {
   const f = LAB.forms || {};
-  const items = (await loadList('data/socials.json', f.approved_social_csv, {status: 'reported'})).sort((a, b) => ((a.date || '9') + (a.start || '')).localeCompare((b.date || '9') + (b.start || '')));
-  const cardOf = x => `<div class="card"><span class="pill st-${esc(x.status)}">${esc(x.status)}</span> <b>${esc(x.name)}</b>
+  const items = SOCIALS;
+  const cardOf = x => `<div class="card soc">${x._ev ? starBtn(x._ev) : ''}<span class="pill st-${esc(x.status)}">${esc(x.status)}</span> <b>${esc(x.name)}</b>
     <div class="meta">${x.date ? DAYNAME[x.date] || esc(x.date) : 'Date TBD'}${x.start ? ' · ' + fmt12(x.start) : ''}${x.end ? '–' + fmt12(x.end) : ''} · ${esc(x.venue || 'Venue TBD')} · Host: ${esc(x.host || '?')}</div>
     ${x.note ? `<div>${esc(x.note)}</div>` : ''}${safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">source</a>` : ''}</div>`;
   const rec = items.filter(x => (x.type || 'reception') === 'reception'), soc = items.filter(x => x.type === 'social');
