@@ -3,7 +3,9 @@
 A static site (`site/`) built from `data/TRB_2027_Program.pdf` (TRB program "as of Nov 9, 2026"). Deadline: usable by **Jan 6, 2027** (meeting runs Jan 10-14, 2027).
 
 ## Rules (from Prof. Choi)
-- **Do not deploy or push** to the homepage repo (`/home/chois/gitsrcs/choi-seongjin.github.io`) until Prof. Choi approves. A separate Homepage session owns that repo.
+- **LIVE since 2026-12-18** (Prof. Choi: "go live"): https://umn-choi-lab.github.io/trb2027/. Repo `UMN-Choi-Lab/trb2027` (public), branch `main`. `.github/workflows/pages.yml` deploys `site/` on every push to main, so **a push to main = a public deploy**. Check with `HUB_URL=https://umn-choi-lab.github.io/trb2027/ node scripts/smoke_test.mjs`.
+- Never commit `data/TRB_2027_Program.pdf` (gitignored). Only the parsed site data is published.
+- The homepage repo (`/home/chois/gitsrcs/choi-seongjin.github.io`) belongs to the Homepage session (`choi-seongjin-github-io-c0`). We asked it to add a link to the hub; never edit that repo from here.
 - The full program is **public** (Prof. Choi's decision, 2026-12-18; this replaces the original staticrypt/unlisted plan). Keep these two things:
   - the sticky "unofficial, as of Nov 9; verify times/rooms on the official TRB app" banner, and
   - the footer credit "Program content © Transportation Research Board; unofficial mirror for convenience."
@@ -37,7 +39,12 @@ node scripts/smoke_test.mjs
 - The PDF has **no rooms and no affiliations**. The Minnesota filter is therefore a heuristic: keyword match plus the `mn_authors` list in lab.json. Extend that list.
 - Session UID = `<num or title-slug>_<DD><HHMM>`, stable across re-parses, so stars in localStorage survive.
 
-## Moderation (proposal, pending Prof. Choi)
+## Moderation (live: Google Form, 2026-12-18)
+- Form: https://forms.gle/gCzSG6DhQeQR8EDH8. Its `formResponse` URL and entry IDs are in `lab.json > forms.social_post`; the in-page form POSTs there with no-cors. The responses sheet has an `approved` checkbox column (L) and an `Approved` tab built with FILTER.
+- **Still TODO:** publish the `Approved` tab to the web as CSV and put the URL in `forms.approved_social_csv`. Until then approved items don't appear automatically; copy them into `socials.json` by hand.
+- `gateSubmissions()` hides the form whenever `social_post.url` is empty.
+
+### Original proposal
 Simplest option that works with static hosting: **Google Form → Google Sheet**.
 1. Create the form (fields: name, host, date, start, end, venue, url, note, submitter). Put its `formResponse` URL and `entry.NNN` IDs in `lab.json > forms.social_post`. The in-page form then POSTs there (no-cors).
 2. Add an `Approved` sheet tab: `=FILTER(Responses!A:J, Responses!K:K=TRUE)` with a checkbox column K. Publish only that tab to the web as CSV and put the URL in `forms.approved_social_csv`. The page merges it at load. Moderation = ticking the checkbox.

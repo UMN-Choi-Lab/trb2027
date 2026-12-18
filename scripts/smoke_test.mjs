@@ -1,7 +1,7 @@
 // Headless smoke test of site/ (needs: python3 -m http.server 30020 -d site). Usage: node scripts/smoke_test.mjs
 import { chromium } from 'playwright';
 import assert from 'assert';
-const B = 'http://localhost:30020/';
+const B = process.env.HUB_URL || 'http://localhost:30020/';
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message));
