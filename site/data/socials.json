@@ -17,6 +17,34 @@
    "type": "reception"
   },
   {
+   "name": "University of Maryland TRB Reception",
+   "host": "University of Maryland / Maryland Transportation Institute",
+   "date": "2027-01-11",
+   "start": "18:30",
+   "end": "21:00",
+   "venue": "Shaw Ballroom, Courtyard Washington Downtown/Convention Center, 901 L St NW",
+   "url": null,
+   "status": "verified-2027",
+   "tags": [
+    "UMD"
+   ],
+   "note": "Announced by Xianfeng (Terry) Yang (MTI) on LinkedIn, Dec 2026. Open to colleagues attending TRB.",
+   "type": "reception"
+  },
+  {
+   "name": "Mobility COE TRB 2027 Reception",
+   "host": "Mobility COE",
+   "date": "2027-01-11",
+   "start": "18:00",
+   "end": "20:30",
+   "venue": "East Overlook, Walter E. Washington Convention Center",
+   "url": "https://lnkd.in/gsAy6u-n",
+   "status": "verified-2027",
+   "tags": [],
+   "note": "Networking reception with light hors d'oeuvres and drinks. Open to TRB attendees.",
+   "type": "reception"
+  },
+  {
    "name": "KOTAA Reception",
    "host": "Korean-American Transportation Association (KOTAA)",
    "date": "2027-01-10",
