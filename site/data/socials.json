@@ -45,6 +45,22 @@
    "type": "reception"
   },
   {
+   "name": "WTS International Chair's Reception",
+   "host": "WTS International (Women's Transportation Seminar)",
+   "date": "2027-01-10",
+   "start": "18:30",
+   "end": "20:30",
+   "venue": "dLeña, 476 K St NW",
+   "url": null,
+   "status": "verified-2027",
+   "tags": [
+    "WTS",
+    "ticketed"
+   ],
+   "note": "Ticketed: WTS members $65, non-members $85, on-site $105. Lite bites; networking with WTS leadership and members.",
+   "type": "reception"
+  },
+  {
    "name": "KOTAA Reception",
    "host": "Korean-American Transportation Association (KOTAA)",
    "date": "2027-01-10",
