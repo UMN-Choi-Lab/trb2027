@@ -61,6 +61,21 @@
    "type": "reception"
   },
   {
+   "name": "ACPA TRB Reception",
+   "host": "American Concrete Pavement Association (ACPA)",
+   "date": "2027-01-11",
+   "start": "17:30",
+   "end": "19:00",
+   "venue": "Willard InterContinental Hotel, 1401 Pennsylvania Ave NW",
+   "url": "https://www.acpa.org/events/",
+   "status": "verified-2027",
+   "tags": [
+    "ACPA"
+   ],
+   "note": "Listed on ACPA's events calendar as a reception/hospitality event.",
+   "type": "reception"
+  },
+  {
    "name": "KOTAA Reception",
    "host": "Korean-American Transportation Association (KOTAA)",
    "date": "2027-01-10",
